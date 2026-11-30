@@ -17,8 +17,10 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
+import javafx.scene.control.ScrollPane;
 
-public class TaskPanel extends VBox {
+public class TaskPanel extends ScrollPane {
+    private final VBox taskContent = new VBox(15);
 
     private final TaskService taskService;
 
@@ -29,8 +31,17 @@ public class TaskPanel extends VBox {
     public TaskPanel(TaskService taskService) {
         this.taskService = taskService;
 
-        setSpacing(15);
-        setPadding(new Insets(25));
+        // Display taskContent inside the scroll pane
+        setContent(taskContent);
+        setFitToWidth(true);
+        setHbarPolicy(ScrollBarPolicy.NEVER);
+        setVbarPolicy(ScrollBarPolicy.AS_NEEDED);
+        setStyle("-fx-background: #DCEEFF; -fx-background-color: #DCEEFF;");
+
+        taskContent.setSpacing(25);
+        taskContent.setPadding(new Insets(35));
+        taskContent.setAlignment(Pos.TOP_LEFT);
+        taskContent.setStyle("-fx-background-color: #DCEEFF;");
 
         categoryFilter.getItems().addAll(
                 "All categories", "School", "Work", "Personal"
@@ -53,13 +64,10 @@ public class TaskPanel extends VBox {
     // rebuild the displayed list using the current task data
     private void refreshTasks() {
         taskService.sortTasksByDueDateAndPriority(); // Sort by date, then priority
-        getChildren().clear();
+        taskContent.getChildren().clear();
 
         // display the heading
         Label heading = new Label("My Tasks");
-        setSpacing(25);
-        setPadding(new Insets(35));
-        setAlignment(Pos.TOP_LEFT);
 
         heading.setStyle(
                 "-fx-font-family: 'Plus Jakarta Sans';" +
@@ -67,7 +75,25 @@ public class TaskPanel extends VBox {
                         "-fx-font-weight: bold;" +
                         "-fx-text-fill: #222222;");
 
-        getChildren().add(heading);
+        taskContent.getChildren().add(heading);
+
+        // add new task
+        Button addTaskButton = new Button("+ Add New Task");
+        addTaskButton.setStyle(
+                "-fx-background-color: #1E73BE;" +
+                        "-fx-text-fill: white;"
+        );
+
+        addTaskButton.setOnAction(event ->
+                AddNewTaskPanel.showWindow(
+                        taskService,
+                        null,
+                        getScene().getWindow(),
+                        this::refreshTasks
+                )
+        );
+        taskContent.getChildren().add(addTaskButton);
+
 
         // display the search and clear buttons
         Button searchButton = new Button("Search");
@@ -91,10 +117,10 @@ public class TaskPanel extends VBox {
         HBox searchBar = new HBox(
                 10, searchField, searchButton, clearButton
         );
-        getChildren().add(searchBar);
+        taskContent.getChildren().add(searchBar);
 
         // display the category filter above the task cards
-        getChildren().addAll(
+        taskContent.getChildren().addAll(
                 new Label("Filter by category"),
                 categoryFilter
         );
@@ -125,7 +151,7 @@ public class TaskPanel extends VBox {
             displayedTasks.retainAll(taskService.searchTasks(searchQuery));
         }
         if (displayedTasks.isEmpty()) {
-            getChildren().add(
+            taskContent.getChildren().add(
                     new Label("No tasks to display for this selection.")
             );
         }
@@ -185,7 +211,7 @@ public class TaskPanel extends VBox {
                 taskCard.getStyleClass().add("calendar-priority-low");
             }
 
-            getChildren().add(taskCard);
+            taskContent.getChildren().add(taskCard);
         }
     }
 
