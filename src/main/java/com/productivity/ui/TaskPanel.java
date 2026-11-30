@@ -6,6 +6,8 @@ package com.productivity.ui;
 import com.productivity.model.Task;
 import com.productivity.service.TaskService;
 
+import java.util.ArrayList;
+
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -25,13 +27,24 @@ public class TaskPanel extends VBox {
 
     private final TaskService taskService;
 
+    private final ComboBox<String> categoryFilter = new ComboBox<>();
+
     public TaskPanel(TaskService taskService) {
         this.taskService = taskService;
 
         setSpacing(15);
         setPadding(new Insets(25));
 
+        categoryFilter.getItems().addAll(
+                "All categories", "School", "Work", "Personal"
+        );
+        categoryFilter.setValue("All categories");
+
+// Refresh the displayed tasks when the selection changes
+        categoryFilter.setOnAction(event -> refreshTasks());
+
         refreshTasks();
+
     }
     // rebuild the displayed list using the current task data
     private void refreshTasks() {
@@ -41,11 +54,38 @@ public class TaskPanel extends VBox {
         Label heading = new Label("My Tasks");
         getChildren().add(heading);
 
-        if (taskService.getAllTasks().isEmpty()) {
-            getChildren().add(new Label("No tasks yet. Add your first task!"));
+// Display the category filter above the task cards
+        getChildren().addAll(
+                new Label("Filter by category"),
+                categoryFilter
+        );
+
+// Copy the already-sorted list of tasks
+        ArrayList<Task> displayedTasks =
+                new ArrayList<>(taskService.getAllTasks());
+
+        String selectedCategory = categoryFilter.getValue();
+
+        if (!"All categories".equals(selectedCategory)) {
+            // Ask the repository's HashMap for this category's tasks
+            ArrayList<Task> categoryTasks =
+                    taskService.getTasksByCategory(selectedCategory);
+
+            if (categoryTasks == null) {
+                displayedTasks.clear();
+            } else {
+                // Keep only tasks belonging to the selected category
+                displayedTasks.retainAll(categoryTasks);
+            }
         }
 
-        for (Task task : taskService.getAllTasks()) {
+        if (displayedTasks.isEmpty()) {
+            getChildren().add(
+                    new Label("No tasks to display for this selection.")
+            );
+        }
+
+        for (Task task : displayedTasks) {
             CheckBox completedBox = new CheckBox(task.getTitle());
             completedBox.setSelected(task.isCompleted());
 

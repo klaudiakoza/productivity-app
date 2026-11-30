@@ -52,7 +52,7 @@ public class TaskService {
         }
     }
 
-    // Use insertion sort by due date, then priority for matching dates
+    // use insertion sort by due date, then priority for matching dates
     public void sortTasksByDueDateAndPriority(){
         ArrayList<Task> tasks = taskRepository.getAllTasks();
         for(int i = 1; i < tasks.size(); i++){
