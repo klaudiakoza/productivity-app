@@ -22,15 +22,27 @@ public class SidebarPanel extends VBox {
         // sidebar layout
         setSpacing(15);
         setPadding(new Insets(25));
+        setStyle("-fx-background-color: #2B2D31;");
         setAlignment(Pos.TOP_LEFT);
 
         // application name
-        Label appName = new Label("Better Tasks");
-        appName.setStyle(
-                "-fx-font-size: 20px;" +
+        Label allText = new Label("All");
+        allText.setStyle(
+                "-fx-font-size: 24px;" +
                         "-fx-font-weight: bold;" +
-                        "-fx-text-fill: #222222;"
+                        "-fx-text-fill: #2B80CA;"
         );
+
+        Label doneText = new Label("Done");
+        doneText.setStyle(
+                "-fx-font-size: 24px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-text-fill: white;"
+        );
+
+        //zero spacing displays the name as AllDone
+        HBox appName = new HBox(0, allText, doneText);
+        appName.setAlignment(Pos.CENTER_LEFT);
         appName.setPadding(new Insets(0, 0, 25, 5));
 
         // add logo
@@ -59,7 +71,7 @@ public class SidebarPanel extends VBox {
         // style for regular navigation buttons
         String buttonStyle =
                 "-fx-background-color: transparent;" +
-                        "-fx-text-fill: #555555;" +
+                        "-fx-text-fill: #E5E7EB;" +
                         "-fx-font-size: 13px;" +
                         "-fx-alignment: CENTER_LEFT;" +
                         "-fx-padding: 10 12;" +
