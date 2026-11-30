@@ -1,3 +1,6 @@
+
+/** Displays task counts, today's tasks, upcoming deadlines, and shortcuts to add or view tasks. */
+
 package com.productivity.ui;
 
 import com.productivity.service.TaskService;
@@ -148,7 +151,7 @@ public class DashboardPanel extends VBox {
         VBox addTaskCard = createActionCard(
                 "+",
                 "Add New Task",
-                "#326C95",
+                "#1E73BE",
                 "#FFFFFF"
         );
         addTaskCard.getStyleClass().add("add-task-card");
@@ -165,14 +168,14 @@ public class DashboardPanel extends VBox {
         });
 
         addTaskCard.setStyle(
-                "-fx-background-color: #326C95;" +
+                "-fx-background-color: #1E73BE;" +
                         "-fx-background-radius: 8;" +
                         "-fx-cursor: hand;"
         );
 
         addTaskCard.setOnMouseEntered(e ->
                 addTaskCard.setStyle(
-                        "-fx-background-color: #285A7E;" +
+                        "-fx-background-color: #185C98;" +
                                 "-fx-background-radius: 8;" +
                                 "-fx-cursor: hand;"
                 )
@@ -180,7 +183,7 @@ public class DashboardPanel extends VBox {
 
         addTaskCard.setOnMouseExited(e ->
                 addTaskCard.setStyle(
-                        "-fx-background-color: #326C95;" +
+                        "-fx-background-color: #1E73BE;" +
                                 "-fx-background-radius: 8;" +
                                 "-fx-cursor: hand;"
                 )

@@ -1,5 +1,5 @@
-/** Displays tasks and uses the task service to update their completion status. */
-/** Provides controls to complete, edit, and remove tasks.*/
+/** Uses TaskService to display sorted tasks, filter by category,
+ * and handle completion, editing, and removal. */
 
 package com.productivity.ui;
 
@@ -17,17 +17,17 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
-import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.scene.control.TextInputDialog;
+import javafx.scene.layout.HBox;
 
 public class TaskPanel extends VBox {
 
     private final TaskService taskService;
 
     private final ComboBox<String> categoryFilter = new ComboBox<>();
+
+    private final TextField searchField = new TextField();
 
     public TaskPanel(TaskService taskService) {
         this.taskService = taskService;
@@ -40,8 +40,14 @@ public class TaskPanel extends VBox {
         );
         categoryFilter.setValue("All categories");
 
-// Refresh the displayed tasks when the selection changes
+        // refresh the displayed tasks when the selection changes
         categoryFilter.setOnAction(event -> refreshTasks());
+
+        // keep the search text when the list refreshes
+        searchField.setPromptText("Enter the exact task title...");
+
+        // search when Enter is pressed
+        searchField.setOnAction(event -> refreshTasks());
 
         refreshTasks();
 
@@ -51,16 +57,41 @@ public class TaskPanel extends VBox {
         taskService.sortTasksByDueDateAndPriority(); // Sort by date, then priority
         getChildren().clear();
 
+        // display the heading
         Label heading = new Label("My Tasks");
         getChildren().add(heading);
 
-// Display the category filter above the task cards
+        // display the search and clear buttons
+        Button searchButton = new Button("Search");
+        searchButton.setStyle(
+                "-fx-background-color: #1E73BE;" +
+                        "-fx-text-fill: white;"
+        );
+        searchButton.setOnAction(event -> refreshTasks());
+
+        Button clearButton = new Button("Clear");
+        clearButton.setStyle(
+                "-fx-background-color: #E5E7EB;" +
+                        "-fx-text-fill: #374151;"
+        );
+        clearButton.setOnAction(event -> {
+            searchField.clear();
+            refreshTasks();
+        });
+
+        // arrange the text field and buttons horizontally
+        HBox searchBar = new HBox(
+                10, searchField, searchButton, clearButton
+        );
+        getChildren().add(searchBar);
+
+        // display the category filter above the task cards
         getChildren().addAll(
                 new Label("Filter by category"),
                 categoryFilter
         );
 
-// Copy the already-sorted list of tasks
+        // copy the already-sorted list of tasks
         ArrayList<Task> displayedTasks =
                 new ArrayList<>(taskService.getAllTasks());
 
@@ -79,6 +110,19 @@ public class TaskPanel extends VBox {
             }
         }
 
+        // aearch within the selected category's results
+        String searchTitle = searchField.getText().trim();
+
+        if (!searchTitle.isEmpty()) {
+            Task found = taskService.findTaskByTitle(searchTitle);
+
+            if (found != null && displayedTasks.contains(found)) {
+                displayedTasks.clear();
+                displayedTasks.add(found);
+            } else {
+                displayedTasks.clear();
+            }
+        }
         if (displayedTasks.isEmpty()) {
             getChildren().add(
                     new Label("No tasks to display for this selection.")

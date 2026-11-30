@@ -1,3 +1,6 @@
+
+/** Displays the app's logo, name, and navigation buttons, with actions to open the dashboard and task list. */
+
 package com.productivity.ui;
 
 

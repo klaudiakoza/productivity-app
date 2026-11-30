@@ -1,3 +1,6 @@
+
+/** Displays a form for creating tasks, validates user input, and uses TaskService to add them. */
+
 package com.productivity.ui;
 
 import com.productivity.model.Category;

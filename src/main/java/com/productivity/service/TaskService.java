@@ -68,6 +68,7 @@ public class TaskService {
         }
     }
 
+    // determine whether the left task belongs after the right task
     private boolean moveAfter(Task left, Task right) {
         LocalDate leftDate = left.getDueDate();
         LocalDate rightDate = right.getDueDate();
@@ -84,6 +85,7 @@ public class TaskService {
         return taskPriority(left.getPriority()) > taskPriority(right.getPriority());
     }
 
+    // convert priority text into sorting rank
     private int taskPriority(String priority) {
         if ("High".equals(priority)) {
             return 1;
@@ -104,6 +106,11 @@ public class TaskService {
         if(task != null){
             task.setCompleted(completed);
         }
+    }
+
+    // allow the UI to search for a task by its exact title
+    public Task findTaskByTitle(String title) {
+        return taskRepository.findTaskByTitle(title);
     }
 
     // return all tasks
