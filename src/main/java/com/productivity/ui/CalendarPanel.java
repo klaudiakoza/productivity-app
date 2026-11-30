@@ -107,7 +107,7 @@ public class CalendarPanel extends VBox {
         showTasksForDate(displayedMonth.atDay(1));
     }
 
-    // Group current tasks by due date, then build all six possible calendar weeks
+    // group current tasks by due date, then build all six possible calendar weeks
     private void renderMonth() {
         taskService.sortTasksByDueDateAndPriority();
         tasksByDate.clear();
@@ -171,7 +171,7 @@ public class CalendarPanel extends VBox {
             }
             if (count > 0) {
                 dayButton.getStyleClass().add("calendar-has-tasks");
-                // Use the highest priority among this day's unfinished tasks
+                // use the highest priority among this day's unfinished tasks
                 int highestPriority = 4;
                 for (Task task : dayTasks) {
                     if (task.isCompleted()) {
@@ -195,7 +195,7 @@ public class CalendarPanel extends VBox {
             }
             dayButton.setAccessibleText(date + ", " + count + " tasks");
 
-            // Hover previews a day; clicking and keyboard focus work as well
+            // hover previews a day; clicking and keyboard focus work as well
             dayButton.setOnMouseEntered(event -> showTasksForDate(date));
             dayButton.setOnAction(event -> showTasksForDate(date));
             dayButton.focusedProperty().addListener((observable, wasFocused, focused) -> {
@@ -211,7 +211,7 @@ public class CalendarPanel extends VBox {
         }
     }
 
-    // Show the hovered day's tasks as white cards with blue shadows
+    // show the hovered day's tasks as white cards with blue shadows
     private void showTasksForDate(LocalDate date) {
         tasksForDate.getChildren().clear();
         Label dateHeading = new Label(date.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.ENGLISH)));
@@ -229,7 +229,17 @@ public class CalendarPanel extends VBox {
             Label title = new Label(task.getTitle());
             title.setStyle("-fx-font-weight: bold; -fx-font-size: 15px;");
             Label description = new Label(task.getDescription());
-            Label details = new Label(task.getCategory() + " | " + task.getPriority());
+            String categoryEmoji = "";
+            if ("School".equals(task.getCategory())) {
+                categoryEmoji = "🎓 ";
+            } else if ("Work".equals(task.getCategory())) {
+                categoryEmoji = "💼 ";
+            } else if ("Personal".equals(task.getCategory())) {
+                categoryEmoji = "🏠 ";
+            }
+            Label details = new Label(
+                    categoryEmoji + task.getCategory() + " | Importance: " + task.getPriority()
+            );
             Label status = new Label(task.isCompleted() ? "Completed" : "In progress");
             for (Label label : new Label[]{title, description, details, status}) {
                 label.setWrapText(true);
@@ -237,7 +247,8 @@ public class CalendarPanel extends VBox {
             VBox taskCard = new VBox(8, title, description, details, status);
             taskCard.setPadding(new Insets(16));
             taskCard.getStyleClass().add("calendar-task-card");
-            // Reuse the calendar tile colors for each task's priority
+
+            // reuse the calendar tile colors for each task's priority
             if ("High".equals(task.getPriority())) {
                 taskCard.getStyleClass().add("calendar-priority-high");
             } else if ("Medium".equals(task.getPriority())) {

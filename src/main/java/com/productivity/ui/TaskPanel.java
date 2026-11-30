@@ -118,7 +118,7 @@ public class TaskPanel extends VBox {
             }
         }
 
-        // Keep keyword matches within the selected category, preserving the sorted order
+        // keep keyword matches within the selected category, preserving the sorted order
         String searchQuery = searchField.getText().trim();
 
         if (!searchQuery.isEmpty()) {
@@ -143,7 +143,7 @@ public class TaskPanel extends VBox {
             );
 
             Label details = new Label(
-                    task.getCategory() + " | "
+                    task.getCategory() + " | Importance: "
                             + task.getPriority() + " | Due: "
                             + task.getDueDate()
             );
@@ -177,6 +177,13 @@ public class TaskPanel extends VBox {
 
             taskCard.setPadding(new Insets(12));
             taskCard.getStyleClass().add("content-card");
+            if ("High".equals(task.getPriority())) {
+                taskCard.getStyleClass().add("calendar-priority-high");
+            } else if ("Medium".equals(task.getPriority())) {
+                taskCard.getStyleClass().add("calendar-priority-medium");
+            } else if ("Low".equals(task.getPriority())) {
+                taskCard.getStyleClass().add("calendar-priority-low");
+            }
 
             getChildren().add(taskCard);
         }
