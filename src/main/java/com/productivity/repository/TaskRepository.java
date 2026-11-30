@@ -1,3 +1,5 @@
+/** Stores a group of tasks and retrieves them by looping through tasks to find a matching title. */
+
 package com.productivity.repository;
 import com.productivity.model.Task;
 
@@ -5,28 +7,30 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 public class TaskRepository {
-    private ArrayList<Task> tasks = new ArrayList<>();
-    private HashMap<String, ArrayList<Task>> tasksByCategory = new HashMap<>();
+    private ArrayList<Task> tasks = new ArrayList<>(); //  create the list of all tasks
+    private HashMap<String, ArrayList<Task>> tasksByCategory = new HashMap<>(); // create the map that groups tasks
 
     public void addTask(Task task){
-        tasks.add(task);
+        tasks.add(task); // add task to the main list
 
-        String category = task.getCategory();
+        String category = task.getCategory(); // read its category
 
+        // if the map does not contain this category, create the category's list
         if(!tasksByCategory.containsKey(category)) {
             tasksByCategory.put(category, new ArrayList<>());
         }
-        tasksByCategory.get(category).add(task);
+        tasksByCategory.get(category).add(task); // store an entry in the map
     }
 
     public ArrayList<Task> getAllTasks() {
         return tasks;
-    }
+    } // return all tasks
 
     public ArrayList<Task> getTasksByCategory(String category) {
         return tasksByCategory.get(category);
     }
 
+    // implement a linear search algorithm to find a task with a given title
     public Task findTaskByTitle(String title){
         for (Task task : tasks){
             if(task.getTitle().equals(title)){

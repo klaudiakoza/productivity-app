@@ -1,6 +1,8 @@
-package com.productivity.repository;
+/** Stores a group of categories and retrieves them by their ID. */
 
+package com.productivity.repository;
 import com.productivity.model.Category;
+
 import java.util.HashMap;
 import java.util.Collection;
 
@@ -8,22 +10,22 @@ public class CategoryRepository {
 
     private HashMap<Integer, Category> categories = new HashMap<>();
 
-    // Add category
+    // add category
     public void addCategory(Category category) {
         categories.put(category.getId(), category);
     }
 
-    // Find category by ID
+    // find category by ID
     public Category getCategoryById(int id) {
         return categories.get(id);
     }
 
-    // Get all categories
+    // get all categories
     public Collection<Category> getAllCategories() {
         return categories.values();
     }
 
-    // Remove category
+    // remove category
     public void removeCategory(int id) {
         categories.remove(id);
     }

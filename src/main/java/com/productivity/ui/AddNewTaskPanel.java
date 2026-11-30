@@ -11,8 +11,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 
-import com.productivity.model.Task;
-import com.productivity.repository.TaskRepository;
+import com.productivity.service.TaskService;
 import java.time.LocalDate;
 import javafx.scene.control.TextArea;
 
@@ -29,11 +28,11 @@ public class AddNewTaskPanel extends VBox {
 
     private TextArea descriptionField;
     private ComboBox<String> priorityBox;
-    private final TaskRepository taskRepository;
+    private final TaskService taskService;
 
     // Constructor
-    public AddNewTaskPanel(TaskRepository taskRepository) {
-        this.taskRepository = taskRepository;
+    public AddNewTaskPanel(TaskService taskService) {
+        this.taskService = taskService;
 
         setSpacing(15);
         setPadding(new Insets(25));
@@ -161,8 +160,8 @@ public class AddNewTaskPanel extends VBox {
             return;
         }
 
-        // CREATE TASK OBJECT
-        Task task = new Task(
+        // CREATE AND STORE THE TASK TO REPOSITORY
+        taskService.addTask(
                 taskName,
                 description,
                 selectedCategory.getName(),
@@ -170,15 +169,12 @@ public class AddNewTaskPanel extends VBox {
                 dueDate
         );
 
-        // SAVE TASK TO REPOSITORY
-        taskRepository.addTask(task);
-
         System.out.println("Task successfully added!");
-        System.out.println("Title: " + task.getTitle());
-        System.out.println("Category: " + task.getCategory());
-        System.out.println("Priority: " + task.getPriority());
+        System.out.println("Title: " + taskName);
+        System.out.println("Category: " + selectedCategory.getName());
+        System.out.println("Priority: " + priority);
 
-        showSuccess(task.getTitle());
+        showSuccess(taskName);
     }
 
     private void showSuccess(String taskTitle) {
@@ -195,7 +191,7 @@ public class AddNewTaskPanel extends VBox {
 
         Button addAnotherButton = new Button("Add Another Task");
         addAnotherButton.setOnAction(event ->
-                getScene().setRoot(new AddNewTaskPanel(taskRepository))
+                getScene().setRoot(new AddNewTaskPanel(taskService))
         );
 
         setAlignment(Pos.CENTER);

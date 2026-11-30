@@ -5,12 +5,14 @@
 package com.productivity.ui;
 
 import javafx.application.Application;
+import com.productivity.repository.TaskRepository;
+import com.productivity.service.TaskService;
+
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
-import com.productivity.repository.TaskRepository;
 import com.productivity.ui.DashboardPanel;
 
 public class MainFrame extends Application {
@@ -21,16 +23,19 @@ public class MainFrame extends Application {
         // create shared repository
         TaskRepository taskRepository = new TaskRepository();
 
+        // create a task service that uses a shared repository
+        TaskService taskService = new TaskService(taskRepository);
+
         // create a dashboard in the center
         DashboardPanel dashboard = new DashboardPanel(
-                taskRepository,
-                () -> root.setCenter(new TaskPanel(taskRepository))
+                taskService,
+                () -> root.setCenter(new TaskPanel(taskService))
         );
 
         root.setCenter(dashboard);
         // create sidebar on the left side
         SidebarPanel sidebar = new SidebarPanel(() -> {
-            root.setCenter(new TaskPanel(taskRepository));
+            root.setCenter(new TaskPanel(taskService));
         }, () -> {
             dashboard.updateCounters();
             root.setCenter(dashboard);

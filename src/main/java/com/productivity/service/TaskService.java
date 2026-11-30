@@ -1,3 +1,5 @@
+/** Handles adding, updating, deleting, sorting, and completing tasks using a task repository. */
+
 package com.productivity.service;
 import com.productivity.model.Task;
 import com.productivity.repository.TaskRepository;
@@ -6,13 +8,20 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 
 public class TaskService {
-    private TaskRepository taskRepository = new TaskRepository();
+    private final TaskRepository taskRepository;
 
+    // store the repository provided when this service is created
+    public TaskService(TaskRepository taskRepository) {
+        this.taskRepository = taskRepository;
+    }
+
+    // create a task and store it in the repository
     public void addTask(String title, String description, String category, String priority, LocalDate dueDate) {
         Task newTask = new Task(title, description, category, priority, dueDate);
         taskRepository.addTask(newTask);
     }
 
+    // find a task by its old title and update its details
     public void updateTask(String oldTitle, String newTitle, String description, String category, String priority, LocalDate dueDate){
         Task task = taskRepository.findTaskByTitle(oldTitle);
 
@@ -25,10 +34,12 @@ public class TaskService {
             task.setPriority(priority);
             task.setDueDate(dueDate);
 
+            // update the category grouping after changing the task
             taskRepository.updateTaskCategory(task, oldCategory);
         }
     }
 
+    // find a task by title and remove it from the repository
     public void deleteTask(String title){
         Task task = taskRepository.findTaskByTitle(title);
 
@@ -37,6 +48,7 @@ public class TaskService {
         }
     }
 
+    // use insertion sort to arrange tasks by due date
     public void sortTasksByDueDate(){
         ArrayList<Task> tasks = taskRepository.getAllTasks();
         for(int i = 1; i < tasks.size(); i++){
@@ -53,6 +65,7 @@ public class TaskService {
         }
     }
 
+    // find a task by title and change its completion status
     public void markTaskCompleted(String title, boolean completed){
         Task task = taskRepository.findTaskByTitle(title);
 
@@ -61,10 +74,12 @@ public class TaskService {
         }
     }
 
+    // return all tasks
     public ArrayList<Task> getAllTasks() {
         return taskRepository.getAllTasks();
     }
 
+    // return the tasks in the requested category
     public ArrayList<Task> getTasksByCategory(String category) {
         return taskRepository.getTasksByCategory(category);
     }

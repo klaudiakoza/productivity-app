@@ -1,7 +1,10 @@
+/** Represents one task and stores its title, description, category, priority, due date, and completion status. */
+
 package com.productivity.model;
 
 import java.time.LocalDate;
 
+// define what a task stores
 public class Task {
     private String title;
     private String description;
@@ -10,6 +13,7 @@ public class Task {
     private LocalDate dueDate;
     private boolean completed;
 
+    // define a constructor storing incoming values in the task object
     public Task(String title, String description, String category, String priority, LocalDate dueDate) {
         this.title = title;
         this.description = description;
@@ -19,50 +23,43 @@ public class Task {
         this.completed = false;
     }
 
+    // define getters so other classes can read private fields
     public String getTitle() {
         return title;
     }
-
     public String getDescription() {
         return description;
     }
-
     public String getCategory() {
         return category;
     }
-
     public String getPriority() {
         return priority;
     }
-
     public LocalDate getDueDate() {
         return dueDate;
     }
-
     public boolean isCompleted() {
         return completed;
     }
 
+
+    // make these editable by other classes
     public void setTitle(String title) {
         this.title = title;
     }
-
     public void setDescription(String description) {
         this.description = description;
     }
-
     public void setCategory(String category) {
         this.category = category;
     }
-
     public void setPriority(String priority) {
         this.priority = priority;
     }
-
     public void setDueDate(LocalDate dueDate) {
         this.dueDate = dueDate;
     }
-
     public void setCompleted(boolean completed) {
         this.completed = completed;
     }

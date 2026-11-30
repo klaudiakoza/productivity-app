@@ -1,6 +1,6 @@
 package com.productivity.ui;
 
-import com.productivity.repository.TaskRepository;
+import com.productivity.service.TaskService;
 import com.productivity.model.Task;
 
 import javafx.scene.control.Label;
@@ -17,15 +17,15 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 public class DashboardPanel extends VBox {
-    private TaskRepository taskRepository;
+    private TaskService taskService;
     private Label totalNumber;
-    private Label pendingNumber;
+    private Label inProgressNumber;
     private Label completedNumber;
     private VBox todayTasksSection;
     private VBox upcomingDeadlinesSection;
 
-    public DashboardPanel(TaskRepository taskRepository, Runnable openTaskPanel) {
-        this.taskRepository = taskRepository;
+    public DashboardPanel(TaskService taskService, Runnable openTaskPanel) {
+        this.taskService = taskService;
 
         // set dashboard layout
         setSpacing(25);
@@ -40,7 +40,7 @@ public class DashboardPanel extends VBox {
                         "-fx-text-fill: #222222;"
         );
 
-        // Display today's date below the heading.
+        // display today's date below the heading
         String todayDate = LocalDate.now().format(
                 DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy", Locale.ENGLISH)
         );
@@ -76,19 +76,19 @@ public class DashboardPanel extends VBox {
                         "-fx-background-radius: 8;"
         );
 
-        pendingNumber = new Label("0");
-        pendingNumber.setStyle(
+        inProgressNumber = new Label("0");
+        inProgressNumber.setStyle(
                 "-fx-font-family: 'Arial';" +
                 "-fx-font-size: 28px; " +
                 "-fx-font-weight: bold;");
-        pendingNumber.setMinWidth(60);
-        Label pendingTitle = new Label("Pending");
-        VBox pendingCard = new VBox(pendingNumber, pendingTitle);
-        pendingCard.getStyleClass().add("card-shadow");
-        pendingCard.setPadding(new Insets(20));
-        pendingCard.setSpacing(8);
-        pendingCard.setPrefWidth(180);
-        pendingCard.setStyle(
+        inProgressNumber.setMinWidth(60);
+        Label inProgressTitle = new Label("In Progress");
+        VBox inProgressCard = new VBox(inProgressNumber, inProgressTitle);
+        inProgressCard.getStyleClass().add("card-shadow");
+        inProgressCard.setPadding(new Insets(20));
+        inProgressCard.setSpacing(8);
+        inProgressCard.setPrefWidth(180);
+        inProgressCard.setStyle(
                 "-fx-background-color: #FFF5D9;" +
                         "-fx-background-radius: 8;"
         );
@@ -112,7 +112,7 @@ public class DashboardPanel extends VBox {
 
         summaryBox.getChildren().addAll(
                 totalCard,
-                pendingCard,
+                inProgressCard,
                 completedCard
         );
 
@@ -142,7 +142,7 @@ public class DashboardPanel extends VBox {
                         "-fx-text-fill: #222222;"
         );
 
-        // Create action cards
+        // create action cards
         HBox actionCards = new HBox(15);
 
         VBox addTaskCard = createActionCard(
@@ -152,10 +152,10 @@ public class DashboardPanel extends VBox {
                 "#FFFFFF"
         );
         addTaskCard.getStyleClass().add("add-task-card");
-        // Open New Task window when clicked
+        // open New Task window when clicked
         addTaskCard.setOnMouseClicked(event -> {
             AddNewTaskPanel newTaskPanel =
-                    new AddNewTaskPanel(taskRepository);
+                    new AddNewTaskPanel(taskService);
 
             Stage taskStage = new Stage();
             taskStage.setTitle("Add New Task");
@@ -212,17 +212,17 @@ public class DashboardPanel extends VBox {
         updateCounters();
     }
     public void updateCounters() {
-        int total = taskRepository.getAllTasks().size();
+        int total = taskService.getAllTasks().size();
         int completed = 0;
 
-        for (Task task : taskRepository.getAllTasks()) {
+        for (Task task : taskService.getAllTasks()) {
             if (task.isCompleted()) {
                 completed++;
             }
         }
 
         totalNumber.setText(String.valueOf(total));
-        pendingNumber.setText(String.valueOf(total - completed));
+        inProgressNumber.setText(String.valueOf(total - completed));
         completedNumber.setText(String.valueOf(completed));
         updateTaskSections();
     }
@@ -238,7 +238,7 @@ public class DashboardPanel extends VBox {
 
         LocalDate today = LocalDate.now();
 
-        for (Task task : taskRepository.getAllTasks()) {
+        for (Task task : taskService.getAllTasks()) {
             LocalDate dueDate = task.getDueDate();
             if (dueDate == null) {
                 continue;
@@ -249,7 +249,10 @@ public class DashboardPanel extends VBox {
                 taskBox.setSelected(task.isCompleted());
                 taskBox.setWrapText(true);
                 taskBox.setOnAction(e -> {
-                    task.setCompleted(taskBox.isSelected());
+                    taskService.markTaskCompleted(
+                            task.getTitle(),
+                            taskBox.isSelected()
+                    );
                     updateCounters();
                 });
                 todayTasksSection.getChildren().add(taskBox);
