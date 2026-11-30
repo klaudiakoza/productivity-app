@@ -92,3 +92,49 @@
 .calendar-day:focused .label {
     -fx-text-fill: white;
 }
+
+/* A day's highest unfinished priority determines its tile color. */
+.calendar-priority-high {
+    -fx-background-color: #FEE2E2;
+}
+
+.calendar-priority-medium {
+    -fx-background-color: #FFEDD5;
+}
+
+.calendar-priority-low {
+    -fx-background-color: #FEF9C3;
+}
+
+.calendar-priority-high:hover,
+.calendar-priority-high:focused {
+    -fx-background-color: #FECACA;
+}
+
+.calendar-priority-medium:hover,
+.calendar-priority-medium:focused {
+    -fx-background-color: #FED7AA;
+}
+
+.calendar-priority-low:hover,
+.calendar-priority-low:focused {
+    -fx-background-color: #FEF08A;
+}
+
+.calendar-priority-high .label,
+.calendar-priority-high:hover .label,
+.calendar-priority-high:focused .label {
+    -fx-text-fill: #7F1D1D;
+}
+
+.calendar-priority-medium .label,
+.calendar-priority-medium:hover .label,
+.calendar-priority-medium:focused .label {
+    -fx-text-fill: #7C2D12;
+}
+
+.calendar-priority-low .label,
+.calendar-priority-low:hover .label,
+.calendar-priority-low:focused .label {
+    -fx-text-fill: #713F12;
+}

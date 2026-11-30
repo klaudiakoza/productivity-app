@@ -137,7 +137,21 @@ public class CalendarPanel extends VBox {
 
             Label dayNumber = new Label(String.valueOf(date.getDayOfMonth()));
             dayNumber.getStyleClass().add("calendar-day-number");
-            Label taskCount = new Label(count == 0 ? "" : count + (count == 1 ? " task" : " tasks"));
+
+            // show the first task's title inside the calendar day
+            String taskText = "";
+
+            if (count > 0) {
+                taskText = dayTasks.get(0).getTitle();
+
+                if (count > 1) {
+                    taskText += "\n+" + (count - 1) + " more";
+                }
+            }
+
+            Label taskCount = new Label(taskText);
+            taskCount.setWrapText(true);
+            taskCount.setMaxWidth(Double.MAX_VALUE);
             taskCount.getStyleClass().add("calendar-task-count");
             VBox dayContent = new VBox(6, dayNumber, taskCount);
             dayContent.setMouseTransparent(true);
@@ -157,6 +171,27 @@ public class CalendarPanel extends VBox {
             }
             if (count > 0) {
                 dayButton.getStyleClass().add("calendar-has-tasks");
+                // Use the highest priority among this day's unfinished tasks
+                int highestPriority = 4;
+                for (Task task : dayTasks) {
+                    if (task.isCompleted()) {
+                        continue;
+                    }
+                    if ("High".equals(task.getPriority())) {
+                        highestPriority = 1;
+                    } else if ("Medium".equals(task.getPriority())) {
+                        highestPriority = Math.min(highestPriority, 2);
+                    } else if ("Low".equals(task.getPriority())) {
+                        highestPriority = Math.min(highestPriority, 3);
+                    }
+                }
+                if (highestPriority == 1) {
+                    dayButton.getStyleClass().add("calendar-priority-high");
+                } else if (highestPriority == 2) {
+                    dayButton.getStyleClass().add("calendar-priority-medium");
+                } else if (highestPriority == 3) {
+                    dayButton.getStyleClass().add("calendar-priority-low");
+                }
             }
             dayButton.setAccessibleText(date + ", " + count + " tasks");
 
@@ -169,7 +204,7 @@ public class CalendarPanel extends VBox {
                 }
             });
 
-            Tooltip tooltip = new Tooltip(date + " — " + count + (count == 1 ? " task" : " tasks"));
+            Tooltip tooltip = new Tooltip(count + (count == 1 ? " task" : " tasks"));
             tooltip.setShowDelay(Duration.millis(200));
             dayButton.setTooltip(tooltip);
             calendarGrid.add(dayButton, cell % 7, cell / 7 + 1);
@@ -202,6 +237,14 @@ public class CalendarPanel extends VBox {
             VBox taskCard = new VBox(8, title, description, details, status);
             taskCard.setPadding(new Insets(16));
             taskCard.getStyleClass().add("calendar-task-card");
+            // Reuse the calendar tile colors for each task's priority
+            if ("High".equals(task.getPriority())) {
+                taskCard.getStyleClass().add("calendar-priority-high");
+            } else if ("Medium".equals(task.getPriority())) {
+                taskCard.getStyleClass().add("calendar-priority-medium");
+            } else if ("Low".equals(task.getPriority())) {
+                taskCard.getStyleClass().add("calendar-priority-low");
+            }
             tasksForDate.getChildren().add(taskCard);
         }
     }

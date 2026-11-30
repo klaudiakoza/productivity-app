@@ -76,7 +76,7 @@ public class SidebarPanel extends VBox {
         for (Button button : new Button[]{dashboardButton, tasksButton, calendarButton, settingsButton}) {
             String normalStyle = button.getStyle();
             button.setOnMouseEntered(e -> button.setStyle(normalStyle
-                    + "-fx-background-color: #153A63;"
+                    + "-fx-background-color: #1E73BE;"
                     + "-fx-text-fill: white;"));
             button.setOnMouseExited(e -> button.setStyle(normalStyle));
         }
