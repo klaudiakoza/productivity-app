@@ -35,7 +35,7 @@ public class TaskPanel extends VBox {
     }
     // rebuild the displayed list using the current task data
     private void refreshTasks() {
-        taskService.sortTasksByDueDate(); //sorts tasks before displaying them
+        taskService.sortTasksByDueDateAndPriority(); // Sort by date, then priority
         getChildren().clear();
 
         Label heading = new Label("My Tasks");
