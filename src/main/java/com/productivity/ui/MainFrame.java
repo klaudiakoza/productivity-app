@@ -33,13 +33,23 @@ public class MainFrame extends Application {
         );
 
         root.setCenter(dashboard);
+
+        // create calendar panel
+        CalendarPanel calendar = new CalendarPanel(taskService);
+
         // create sidebar on the left side
-        SidebarPanel sidebar = new SidebarPanel(() -> {
-            root.setCenter(new TaskPanel(taskService));
-        }, () -> {
-            dashboard.updateCounters();
-            root.setCenter(dashboard);
-        });
+        SidebarPanel sidebar = new SidebarPanel(
+                () -> {
+                    root.setCenter(new TaskPanel(taskService));
+                },
+                () -> {
+                    dashboard.updateCounters();
+                    root.setCenter(dashboard);
+                },
+                () -> {
+                    root.setCenter(new CalendarPanel(taskService));
+                }
+        );
         root.setLeft(sidebar);
 
         // window size
@@ -47,6 +57,9 @@ public class MainFrame extends Application {
 
         scene.getStylesheets().add(
                 getClass().getResource("/style.css").toExternalForm()
+        );
+        scene.getStylesheets().add(
+                getClass().getResource("/task-calendar.css").toExternalForm()
         );
 
         stage.setTitle("Better Tasks: Your Productivity Tool");

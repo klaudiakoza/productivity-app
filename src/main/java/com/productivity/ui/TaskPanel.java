@@ -9,6 +9,7 @@ import com.productivity.service.TaskService;
 import java.util.ArrayList;
 
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
@@ -56,6 +57,16 @@ public class TaskPanel extends VBox {
 
         // display the heading
         Label heading = new Label("My Tasks");
+        setSpacing(25);
+        setPadding(new Insets(35));
+        setAlignment(Pos.TOP_LEFT);
+
+        heading.setStyle(
+                "-fx-font-family: 'Plus Jakarta Sans';" +
+                        "-fx-font-size: 28px; " +
+                        "-fx-font-weight: bold;" +
+                        "-fx-text-fill: #222222;");
+
         getChildren().add(heading);
 
         // display the search and clear buttons

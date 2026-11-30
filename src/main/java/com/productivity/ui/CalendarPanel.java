@@ -1,97 +1,208 @@
+/** Displays a month calendar and previews the tasks due on a hovered date. */
+
 package com.productivity.ui;
-import com.productivity.service.TaskService;
+
 import com.productivity.model.Task;
+import com.productivity.service.TaskService;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Tooltip;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 import java.time.LocalDate;
-import javafx.scene.control.DatePicker;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Locale;
 
 public class CalendarPanel extends VBox {
 
-    // store a reference to the shared task service
     private final TaskService taskService;
-
-    // hold the tasks displayed for the selected date
-    private final VBox tasksForDate = new VBox(10);
+    private final GridPane calendarGrid = new GridPane();
+    private final Label monthLabel = new Label();
+    private final VBox tasksForDate = new VBox(12);
+    private final HashMap<LocalDate, ArrayList<Task>> tasksByDate = new HashMap<>();
+    private YearMonth displayedMonth = YearMonth.now();
 
     public CalendarPanel(TaskService taskService) {
         this.taskService = taskService;
 
-        // set calendar layout
-        setSpacing(25);
-        setPadding(new Insets(35));
-        setAlignment(Pos.TOP_LEFT);
+        setSpacing(20);
+        setPadding(new Insets(30));
 
         Label heading = new Label("Calendar");
-        heading.setStyle(
-                "-fx-font-family: 'Plus Jakarta Sans';" +
-                        "-fx-font-size: 28px; " +
-                        "-fx-font-weight: bold;" +
-                        "-fx-text-fill: #222222;");
+        heading.setStyle("-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #222222;");
 
-        getChildren().add(heading);
-        DatePicker datePicker = new DatePicker(LocalDate.now());
+        Button previousButton = new Button("‹");
+        previousButton.setAccessibleText("Previous month");
+        previousButton.setOnAction(event -> changeMonth(-1));
 
-        // refresh the task list when the selected date changes
-        datePicker.setOnAction(event ->
-                showTasksForDate(datePicker.getValue())
-        );
+        Button nextButton = new Button("›");
+        nextButton.setAccessibleText("Next month");
+        nextButton.setOnAction(event -> changeMonth(1));
 
-        getChildren().addAll(
-                new Label("Choose a date"),
-                datePicker,
-                tasksForDate
-        );
+        Button todayButton = new Button("Today");
+        todayButton.setOnAction(event -> {
+            displayedMonth = YearMonth.now();
+            renderMonth();
+            showTasksForDate(LocalDate.now());
+        });
 
-        // Initially display today's tasks
-        showTasksForDate(datePicker.getValue());
-
-    }
-
-    // Display tasks whose due date matches the selected date
-    private void showTasksForDate(LocalDate selectedDate) {
-        tasksForDate.getChildren().clear();
-
-        if (selectedDate == null) {
-            tasksForDate.getChildren().add(
-                    new Label("Please choose a date.")
-            );
-            return;
+        for (Button button : new Button[]{previousButton, nextButton, todayButton}) {
+            button.setStyle("-fx-background-color: #1E73BE; -fx-text-fill: white;");
         }
 
-        tasksForDate.getChildren().add(
-                new Label("Tasks due: " + selectedDate)
-        );
+        monthLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
+        monthLabel.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(monthLabel, Priority.ALWAYS);
+        HBox navigation = new HBox(10, previousButton, monthLabel, nextButton, todayButton);
+        navigation.setAlignment(Pos.CENTER_LEFT);
 
-        int matchingTasks = 0;
+        // give all seven weekdays equal space
+        calendarGrid.setHgap(6);
+        calendarGrid.setVgap(6);
+        for (int column = 0; column < 7; column++) {
+            ColumnConstraints constraints = new ColumnConstraints();
+            constraints.setPercentWidth(100.0 / 7);
+            constraints.setMinWidth(0);
+            calendarGrid.getColumnConstraints().add(constraints);
+        }
 
+        VBox calendarCard = new VBox(18, navigation, calendarGrid);
+        calendarCard.setPadding(new Insets(18));
+        calendarCard.setMinWidth(0);
+        calendarCard.setPrefWidth(600);
+        calendarCard.getStyleClass().add("calendar-month-card");
+        HBox.setHgrow(calendarCard, Priority.ALWAYS);
+
+        // keep long task lists scrollable
+        tasksForDate.setPadding(new Insets(12));
+        ScrollPane taskScroll = new ScrollPane(tasksForDate);
+        taskScroll.setFitToWidth(true);
+        taskScroll.setPrefWidth(280);
+        taskScroll.setMinWidth(200);
+        taskScroll.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
+
+        HBox content = new HBox(18, calendarCard, taskScroll);
+        VBox.setVgrow(content, Priority.ALWAYS);
+        getChildren().addAll(heading, content);
+
+        renderMonth();
+        showTasksForDate(LocalDate.now());
+    }
+
+    private void changeMonth(int amount) {
+        displayedMonth = displayedMonth.plusMonths(amount);
+        renderMonth();
+        showTasksForDate(displayedMonth.atDay(1));
+    }
+
+    // Group current tasks by due date, then build all six possible calendar weeks
+    private void renderMonth() {
+        taskService.sortTasksByDueDateAndPriority();
+        tasksByDate.clear();
         for (Task task : taskService.getAllTasks()) {
-            if (selectedDate.equals(task.getDueDate())) {
-                String status = task.isCompleted()
-                        ? "Completed"
-                        : "In progress";
-
-                Label taskLabel = new Label(
-                        task.getTitle() + " | "
-                                + task.getCategory() + " | "
-                                + task.getPriority() + " | "
-                                + status
-                );
-                taskLabel.setWrapText(true);
-
-                tasksForDate.getChildren().add(taskLabel);
-                matchingTasks++;
+            if (task.getDueDate() != null) {
+                tasksByDate.computeIfAbsent(task.getDueDate(), date -> new ArrayList<>()).add(task);
             }
         }
 
-        if (matchingTasks == 0) {
-            tasksForDate.getChildren().add(
-                    new Label("No tasks due on this date.")
-            );
+        monthLabel.setText(displayedMonth.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)));
+        calendarGrid.getChildren().clear();
+        String[] weekdays = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
+        for (int column = 0; column < weekdays.length; column++) {
+            Label weekday = new Label(weekdays[column]);
+            weekday.setStyle("-fx-font-weight: bold; -fx-text-fill: #1E73BE;");
+            weekday.setAlignment(Pos.CENTER);
+            weekday.setMaxWidth(Double.MAX_VALUE);
+            calendarGrid.add(weekday, column, 0);
+        }
+
+        LocalDate firstDay = displayedMonth.atDay(1);
+        LocalDate gridStart = firstDay.minusDays(firstDay.getDayOfWeek().getValue() - 1);
+        for (int cell = 0; cell < 42; cell++) {
+            LocalDate date = gridStart.plusDays(cell);
+            ArrayList<Task> dayTasks = tasksByDate.get(date);
+            int count = dayTasks == null ? 0 : dayTasks.size();
+
+            Label dayNumber = new Label(String.valueOf(date.getDayOfMonth()));
+            dayNumber.getStyleClass().add("calendar-day-number");
+            Label taskCount = new Label(count == 0 ? "" : count + (count == 1 ? " task" : " tasks"));
+            taskCount.getStyleClass().add("calendar-task-count");
+            VBox dayContent = new VBox(6, dayNumber, taskCount);
+            dayContent.setMouseTransparent(true);
+
+            Button dayButton = new Button();
+            dayButton.setGraphic(dayContent);
+            dayButton.setMinWidth(0);
+            dayButton.setMaxWidth(Double.MAX_VALUE);
+            dayButton.setPrefHeight(70);
+            dayButton.setAlignment(Pos.TOP_LEFT);
+            dayButton.getStyleClass().add("calendar-day");
+            if (!YearMonth.from(date).equals(displayedMonth)) {
+                dayButton.getStyleClass().add("calendar-outside-month");
+            }
+            if (date.equals(LocalDate.now())) {
+                dayButton.getStyleClass().add("calendar-today");
+            }
+            if (count > 0) {
+                dayButton.getStyleClass().add("calendar-has-tasks");
+            }
+            dayButton.setAccessibleText(date + ", " + count + " tasks");
+
+            // Hover previews a day; clicking and keyboard focus work as well
+            dayButton.setOnMouseEntered(event -> showTasksForDate(date));
+            dayButton.setOnAction(event -> showTasksForDate(date));
+            dayButton.focusedProperty().addListener((observable, wasFocused, focused) -> {
+                if (focused) {
+                    showTasksForDate(date);
+                }
+            });
+
+            Tooltip tooltip = new Tooltip(date + " — " + count + (count == 1 ? " task" : " tasks"));
+            tooltip.setShowDelay(Duration.millis(200));
+            dayButton.setTooltip(tooltip);
+            calendarGrid.add(dayButton, cell % 7, cell / 7 + 1);
+        }
+    }
+
+    // Show the hovered day's tasks as white cards with blue shadows
+    private void showTasksForDate(LocalDate date) {
+        tasksForDate.getChildren().clear();
+        Label dateHeading = new Label(date.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.ENGLISH)));
+        dateHeading.setWrapText(true);
+        dateHeading.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #1E73BE;");
+        tasksForDate.getChildren().add(dateHeading);
+
+        ArrayList<Task> dayTasks = tasksByDate.get(date);
+        if (dayTasks == null || dayTasks.isEmpty()) {
+            tasksForDate.getChildren().add(new Label("No tasks due on this date."));
+            return;
+        }
+
+        for (Task task : dayTasks) {
+            Label title = new Label(task.getTitle());
+            title.setStyle("-fx-font-weight: bold; -fx-font-size: 15px;");
+            Label description = new Label(task.getDescription());
+            Label details = new Label(task.getCategory() + " | " + task.getPriority());
+            Label status = new Label(task.isCompleted() ? "Completed" : "In progress");
+            for (Label label : new Label[]{title, description, details, status}) {
+                label.setWrapText(true);
+            }
+            VBox taskCard = new VBox(8, title, description, details, status);
+            taskCard.setPadding(new Insets(16));
+            taskCard.getStyleClass().add("calendar-task-card");
+            tasksForDate.getChildren().add(taskCard);
         }
     }
 }

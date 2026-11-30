@@ -17,7 +17,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 
 public class SidebarPanel extends VBox {
-    public SidebarPanel(Runnable openTaskPanel, Runnable openDashboard) {
+    public SidebarPanel(Runnable openTaskPanel, Runnable openDashboard, Runnable openCalendar) {
 
         // sidebar layout
         setSpacing(15);
@@ -52,8 +52,11 @@ public class SidebarPanel extends VBox {
         Button tasksButton = new Button("My Tasks");
         tasksButton.setOnAction(e -> openTaskPanel.run());
         Button calendarButton = new Button("Calendar");
+        calendarButton.setOnAction(event -> openCalendar.run());
+        calendarButton.setOnAction(event -> openCalendar.run());
         Button settingsButton = new Button("Settings");
-        // Style for regular navigation buttons
+
+        // style for regular navigation buttons
         String buttonStyle =
                 "-fx-background-color: transparent;" +
                         "-fx-text-fill: #555555;" +
@@ -69,7 +72,7 @@ public class SidebarPanel extends VBox {
         calendarButton.setStyle(buttonStyle);
         settingsButton.setStyle(buttonStyle);
 
-        // Apply hover colors and restore each button's original style on exit.
+        // apply hover colors and restore each button's original style on exit
         for (Button button : new Button[]{dashboardButton, tasksButton, calendarButton, settingsButton}) {
             String normalStyle = button.getStyle();
             button.setOnMouseEntered(e -> button.setStyle(normalStyle
@@ -78,7 +81,7 @@ public class SidebarPanel extends VBox {
             button.setOnMouseExited(e -> button.setStyle(normalStyle));
         }
 
-        // Make buttons fill the sidebar width
+        // make buttons fill the sidebar width
         dashboardButton.setMaxWidth(Double.MAX_VALUE);
         tasksButton.setMaxWidth(Double.MAX_VALUE);
         calendarButton.setMaxWidth(Double.MAX_VALUE);
