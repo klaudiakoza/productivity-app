@@ -45,7 +45,7 @@ public class DashboardPanel extends VBox {
         String todayDate = LocalDate.now().format(
                 DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy", Locale.ENGLISH)
         );
-        Label dateLabel = new Label(todayDate);
+        Label dateLabel = new Label("Today is " + todayDate);
         dateLabel.setStyle(
                 "-fx-font-size: 18px;" +
                         "-fx-text-fill: #888888;"
