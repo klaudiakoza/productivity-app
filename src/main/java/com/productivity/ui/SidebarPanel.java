@@ -51,7 +51,6 @@ public class SidebarPanel extends VBox {
         dashboardButton.setOnAction(e -> openDashboard.run());
         Button tasksButton = new Button("My Tasks");
         tasksButton.setOnAction(e -> openTaskPanel.run());
-        Button categoriesButton = new Button("Categories");
         Button calendarButton = new Button("Calendar");
         Button settingsButton = new Button("Settings");
         // Style for regular navigation buttons
@@ -67,13 +66,11 @@ public class SidebarPanel extends VBox {
         // apply regular style
         dashboardButton.setStyle(buttonStyle);
         tasksButton.setStyle(buttonStyle);
-        categoriesButton.setStyle(buttonStyle);
         calendarButton.setStyle(buttonStyle);
         settingsButton.setStyle(buttonStyle);
 
         // Apply hover colors and restore each button's original style on exit.
-        for (Button button : new Button[]{dashboardButton, tasksButton,
-                categoriesButton, calendarButton, settingsButton}) {
+        for (Button button : new Button[]{dashboardButton, tasksButton, calendarButton, settingsButton}) {
             String normalStyle = button.getStyle();
             button.setOnMouseEntered(e -> button.setStyle(normalStyle
                     + "-fx-background-color: #153A63;"
@@ -84,7 +81,6 @@ public class SidebarPanel extends VBox {
         // Make buttons fill the sidebar width
         dashboardButton.setMaxWidth(Double.MAX_VALUE);
         tasksButton.setMaxWidth(Double.MAX_VALUE);
-        categoriesButton.setMaxWidth(Double.MAX_VALUE);
         calendarButton.setMaxWidth(Double.MAX_VALUE);
         settingsButton.setMaxWidth(Double.MAX_VALUE);
 
@@ -96,7 +92,6 @@ public class SidebarPanel extends VBox {
                 branding,
                 dashboardButton,
                 tasksButton,
-                categoriesButton,
                 calendarButton,
                 spacer,
                 settingsButton

@@ -1,4 +1,5 @@
 com/productivity/ui/AddNewTaskPanel.class
 com/productivity/repository/CategoryRepository.class
 com/productivity/repository/TaskFileStorage.class
+com/productivity/ui/AddNewTaskPanel$1.class
 com/productivity/ui/SidebarPanel.class

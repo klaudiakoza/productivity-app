@@ -17,6 +17,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.DateCell;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
@@ -105,8 +106,16 @@ public class AddNewTaskPanel extends VBox {
 
         // DUE DATE
         Label dueDateLabel = new Label("Due Date");
-
         dueDatePicker = new DatePicker();
+
+        // disable dates before today in both the Add and Edit calendars
+        dueDatePicker.setDayCellFactory(picker -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate date, boolean empty) {
+                super.updateItem(date, empty);
+                setDisable(empty || date == null || date.isBefore(LocalDate.now()));
+            }
+        });
         dueDatePicker.setPromptText("Choose due date");
         dueDatePicker.setMaxWidth(Double.MAX_VALUE);
         dueDatePicker.setPrefHeight(40);
@@ -209,6 +218,12 @@ public class AddNewTaskPanel extends VBox {
 
         if (dueDate == null) {
             showError("Please select a due date.");
+            return;
+        }
+
+        // Also reject past dates entered by typing
+        if (dueDate.isBefore(LocalDate.now())) {
+            showError("Please choose today or a future date.");
             return;
         }
 
