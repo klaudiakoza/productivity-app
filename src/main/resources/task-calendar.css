@@ -1,0 +1,31 @@
+/* Match the Add/Edit date picker to the app's blue palette. */
+.date-picker,
+.date-picker-popup {
+    -fx-accent: #1E73BE;
+    -fx-focus-color: #1E73BE;
+    -fx-faint-focus-color: rgba(30, 115, 190, 0.15);
+}
+
+.date-picker-popup .button {
+    -fx-background-color: white;
+    -fx-text-fill: #1E73BE;
+}
+
+.date-picker-popup .button:hover,
+.date-picker-popup .day-cell:hover {
+    -fx-background-color: #DCEEFF;
+}
+
+.date-picker-popup .button .left-arrow,
+.date-picker-popup .button .right-arrow {
+    -fx-background-color: #1E73BE;
+}
+
+.date-picker-popup .day-cell:selected {
+    -fx-background-color: #1E73BE;
+    -fx-text-fill: white;
+}
+
+.date-picker-popup .today {
+    -fx-border-color: #1E73BE;
+}

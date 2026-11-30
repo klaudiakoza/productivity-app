@@ -6,6 +6,7 @@ import com.productivity.repository.TaskRepository;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.UUID;
 
 public class TaskService {
     private final TaskRepository taskRepository;
@@ -25,9 +26,9 @@ public class TaskService {
         taskRepository.addTask(newTask);
     }
 
-    // find a task by its old title and update its details
-    public void updateTask(String oldTitle, String newTitle, String description, String category, String priority, LocalDate dueDate){
-        Task task = taskRepository.findTaskByTitle(oldTitle);
+    // Find a task by its unique ID and update its details
+    public void updateTask(UUID id, String newTitle, String description, String category, String priority, LocalDate dueDate){
+        Task task = taskRepository.findTaskById(id);
 
         if (task != null) {
             String oldCategory = task.getCategory();
@@ -43,9 +44,9 @@ public class TaskService {
         }
     }
 
-    // find a task by title and remove it from the repository
-    public void deleteTask(String title){
-        Task task = taskRepository.findTaskByTitle(title);
+    // Find a task by its unique ID and remove it from the repository
+    public void deleteTask(UUID id){
+        Task task = taskRepository.findTaskById(id);
 
         if(task != null){
             taskRepository.deleteTask(task);
@@ -99,9 +100,9 @@ public class TaskService {
         return 4;
     }
 
-    // find a task by title and change its completion status
-    public void markTaskCompleted(String title, boolean completed){
-        Task task = taskRepository.findTaskByTitle(title);
+    // Find a task by its unique ID and change its completion status
+    public void markTaskCompleted(UUID id, boolean completed){
+        Task task = taskRepository.findTaskById(id);
 
         if(task != null){
             task.setCompleted(completed);
@@ -111,6 +112,11 @@ public class TaskService {
     // allow the UI to search for a task by its exact title
     public Task findTaskByTitle(String title) {
         return taskRepository.findTaskByTitle(title);
+    }
+
+    // Return all tasks matching the search keywords
+    public ArrayList<Task> searchTasks(String query) {
+        return taskRepository.searchTasks(query);
     }
 
     // return all tasks

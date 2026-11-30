@@ -5,6 +5,8 @@ import com.productivity.model.Task;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Locale;
+import java.util.UUID;
 
 public class TaskRepository {
     private ArrayList<Task> tasks = new ArrayList<>(); //  create the list of all tasks
@@ -30,6 +32,16 @@ public class TaskRepository {
         return tasksByCategory.get(category);
     }
 
+    // Use linear search to find the specific task with this unique ID
+    public Task findTaskById(UUID id) {
+        for (Task task : tasks) {
+            if (task.getId().equals(id)) {
+                return task;
+            }
+        }
+        return null;
+    }
+
     // implement a linear search algorithm to find a task with a given title
     public Task findTaskByTitle(String title){
         for (Task task : tasks){
@@ -38,6 +50,38 @@ public class TaskRepository {
             }
         }
         return null;
+    }
+
+    // Use linear search to find tasks containing every keyword in their title or description
+    public ArrayList<Task> searchTasks(String query) {
+        ArrayList<Task> matches = new ArrayList<>();
+
+        if (query == null || query.trim().isEmpty()) {
+            matches.addAll(tasks);
+            return matches;
+        }
+
+        String[] keywords = query.trim().toLowerCase(Locale.ROOT).split("\\s+");
+
+        for (Task task : tasks) {
+            String title = task.getTitle() == null ? "" : task.getTitle();
+            String description = task.getDescription() == null ? "" : task.getDescription();
+            String text = (title + " " + description).toLowerCase(Locale.ROOT);
+            boolean matchesAll = true;
+
+            for (String keyword : keywords) {
+                if (!text.contains(keyword)) {
+                    matchesAll = false;
+                    break;
+                }
+            }
+
+            if (matchesAll) {
+                matches.add(task);
+            }
+        }
+
+        return matches;
     }
 
     public void updateTaskCategory(Task task, String oldCategory){

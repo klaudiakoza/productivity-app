@@ -12,8 +12,6 @@ import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
-import javafx.stage.Stage;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -156,16 +154,11 @@ public class DashboardPanel extends VBox {
         );
         addTaskCard.getStyleClass().add("add-task-card");
         // open New Task window when clicked
-        addTaskCard.setOnMouseClicked(event -> {
-            AddNewTaskPanel newTaskPanel =
-                    new AddNewTaskPanel(taskService);
-
-            Stage taskStage = new Stage();
-            taskStage.setTitle("Add New Task");
-            taskStage.setScene(new Scene(newTaskPanel, 450, 500));
-            taskStage.setOnHidden(e -> updateCounters());
-            taskStage.show();
-        });
+        addTaskCard.setOnMouseClicked(event ->
+                AddNewTaskPanel.showWindow(
+                        taskService, null, getScene().getWindow(), this::updateCounters
+                )
+        );
 
         addTaskCard.setStyle(
                 "-fx-background-color: #1E73BE;" +
@@ -253,7 +246,7 @@ public class DashboardPanel extends VBox {
                 taskBox.setWrapText(true);
                 taskBox.setOnAction(e -> {
                     taskService.markTaskCompleted(
-                            task.getTitle(),
+                            task.getId(),
                             taskBox.isSelected()
                     );
                     updateCounters();

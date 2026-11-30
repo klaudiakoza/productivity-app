@@ -10,12 +10,8 @@ import java.util.ArrayList;
 
 import javafx.geometry.Insets;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
-import javafx.scene.control.DatePicker;
-import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
@@ -44,7 +40,8 @@ public class TaskPanel extends VBox {
         categoryFilter.setOnAction(event -> refreshTasks());
 
         // keep the search text when the list refreshes
-        searchField.setPromptText("Enter the exact task title...");
+        searchField.setPromptText("Search keywords in titles or descriptions...");
+        searchField.setPrefWidth(400);
 
         // search when Enter is pressed
         searchField.setOnAction(event -> refreshTasks());
@@ -110,18 +107,11 @@ public class TaskPanel extends VBox {
             }
         }
 
-        // aearch within the selected category's results
-        String searchTitle = searchField.getText().trim();
+        // Keep keyword matches within the selected category, preserving the sorted order
+        String searchQuery = searchField.getText().trim();
 
-        if (!searchTitle.isEmpty()) {
-            Task found = taskService.findTaskByTitle(searchTitle);
-
-            if (found != null && displayedTasks.contains(found)) {
-                displayedTasks.clear();
-                displayedTasks.add(found);
-            } else {
-                displayedTasks.clear();
-            }
+        if (!searchQuery.isEmpty()) {
+            displayedTasks.retainAll(taskService.searchTasks(searchQuery));
         }
         if (displayedTasks.isEmpty()) {
             getChildren().add(
@@ -136,7 +126,7 @@ public class TaskPanel extends VBox {
             // use the service to update the task's completion status
             completedBox.setOnAction(event ->
                     taskService.markTaskCompleted(
-                            task.getTitle(),
+                            task.getId(),
                             completedBox.isSelected()
                     )
             );
@@ -156,21 +146,23 @@ public class TaskPanel extends VBox {
 
             // run these instructions when the button is clicked
             removeButton.setOnAction(event -> {
-                taskService.deleteTask(task.getTitle());
+                taskService.deleteTask(task.getId());
                 refreshTasks();
             });
 
             // create an edit button for the task's title
             Button editButton = new Button("Edit");
             editButton.setStyle(
-                    "-fx-background-color: #326C95;" +
+                    "-fx-background-color: #1E73BE;" +
                             "-fx-text-fill: white;"
             );
             editButton.setOnAction(event -> editTask(task));
 
-            // include the button in the task card
+            Label descriptionLabel = new Label(task.getDescription());
+            descriptionLabel.setWrapText(true);
+
             VBox taskCard = new VBox(
-                    5, completedBox, details, removeButton, editButton);
+                    5, completedBox, descriptionLabel, details, removeButton, editButton);
 
             taskCard.setPadding(new Insets(12));
             taskCard.getStyleClass().add("content-card");
@@ -179,88 +171,10 @@ public class TaskPanel extends VBox {
         }
     }
 
-    // open a form to edit the task's title, priority, date, and category
+    // Reuse the Add Task form with the selected task's existing values
     private void editTask(Task task) {
-        Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.initOwner(getScene().getWindow());
-        dialog.setTitle("Edit Task");
-
-        // fill each input with the task's current value
-        TextField titleField = new TextField(task.getTitle());
-
-        ComboBox<String> priorityBox = new ComboBox<>();
-        priorityBox.getItems().addAll("Low", "Medium", "High");
-        priorityBox.setValue(task.getPriority());
-
-        DatePicker dueDatePicker = new DatePicker(task.getDueDate());
-
-        ComboBox<String> categoryBox = new ComboBox<>();
-        categoryBox.getItems().addAll("School", "Work", "Personal");
-        categoryBox.setValue(task.getCategory());
-
-        // arrange the labels and inputs vertically
-        VBox form = new VBox(
-                10,
-                new Label("Title"),
-                titleField,
-                new Label("Priority"),
-                priorityBox,
-                new Label("Due Date"),
-                dueDatePicker,
-                new Label("Category"),
-                categoryBox
+        AddNewTaskPanel.showWindow(
+                taskService, task, getScene().getWindow(), this::refreshTasks
         );
-        form.setPadding(new Insets(20));
-
-        dialog.getDialogPane().setContent(form);
-
-        // Add Save and Cancel buttons
-        ButtonType saveButtonType = new ButtonType(
-                "Save", ButtonBar.ButtonData.OK_DONE
-        );
-
-        dialog.getDialogPane().getButtonTypes().addAll(
-                saveButtonType, ButtonType.CANCEL
-        );
-
-        // keep the form open if required information is missing
-        Label errorLabel = new Label();
-        errorLabel.setStyle("-fx-text-fill: #B93838;");
-        errorLabel.setWrapText(true);
-        form.getChildren().add(errorLabel);
-
-        Button saveButton = (Button) dialog.getDialogPane()
-                .lookupButton(saveButtonType);
-
-        saveButton.addEventFilter(
-                javafx.event.ActionEvent.ACTION,
-                event -> {
-                    if (titleField.getText().trim().isEmpty()
-                            || priorityBox.getValue() == null
-                            || dueDatePicker.getValue() == null
-                            || categoryBox.getValue() == null) {
-                        errorLabel.setText(
-                                "Enter a title and select a priority, date, and category."
-                        );
-                        event.consume();
-                    }
-                }
-        );
-
-        // update the task only when Save is selected
-        dialog.showAndWait().ifPresent(result -> {
-            if (result == saveButtonType) {
-                taskService.updateTask(
-                        task.getTitle(),
-                        titleField.getText().trim(),
-                        task.getDescription(),
-                        categoryBox.getValue(),
-                        priorityBox.getValue(),
-                        dueDatePicker.getValue()
-                );
-
-                refreshTasks();
-            }
-        });
     }
 }

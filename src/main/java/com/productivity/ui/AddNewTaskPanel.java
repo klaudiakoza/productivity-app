@@ -1,9 +1,16 @@
 
-/** Displays a form for creating tasks, validates user input, and uses TaskService to add them. */
+/** Displays the shared form for adding or editing a task through TaskService. */
 
 package com.productivity.ui;
 
 import com.productivity.model.Category;
+import com.productivity.model.Task;
+import javafx.scene.Scene;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.HBox;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
+import javafx.stage.Window;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -32,16 +39,24 @@ public class AddNewTaskPanel extends VBox {
     private TextArea descriptionField;
     private ComboBox<String> priorityBox;
     private final TaskService taskService;
+    private final Task taskToEdit;
+    private final Label errorLabel = new Label();
 
     // Constructor
     public AddNewTaskPanel(TaskService taskService) {
+        this(taskService, null);
+    }
+
+    // A null task opens a blank form; an existing task opens the same form for editing
+    public AddNewTaskPanel(TaskService taskService, Task taskToEdit) {
         this.taskService = taskService;
+        this.taskToEdit = taskToEdit;
 
         setSpacing(15);
         setPadding(new Insets(25));
 
         // PANEL TITLE
-        Label title = new Label("Add New Task");
+        Label title = new Label(taskToEdit == null ? "Add New Task" : "Edit Task");
         title.setStyle(
                 "-fx-font-size: 24px;" +
                         "-fx-font-weight: bold;" +
@@ -61,6 +76,7 @@ public class AddNewTaskPanel extends VBox {
         descriptionField = new TextArea();
         descriptionField.setPromptText("Describe your task...");
         descriptionField.setPrefRowCount(3);
+        descriptionField.setWrapText(true);
         descriptionField.setMaxWidth(Double.MAX_VALUE);
 
         // PRIORITY
@@ -96,13 +112,13 @@ public class AddNewTaskPanel extends VBox {
         dueDatePicker.setPrefHeight(40);
 
         // ADD TASK BUTTON
-        Button addTaskButton = new Button("Add Task");
+        Button addTaskButton = new Button(taskToEdit == null ? "Add Task" : "Save");
 
         addTaskButton.setPrefWidth(150);
         addTaskButton.setPrefHeight(40);
 
         addTaskButton.setStyle(
-                "-fx-background-color: #6CA6CD;" +
+                "-fx-background-color: #1E73BE;" +
                         "-fx-text-fill: white;" +
                         "-fx-font-size: 14px;" +
                         "-fx-font-weight: bold;" +
@@ -111,6 +127,38 @@ public class AddNewTaskPanel extends VBox {
 
         // BUTTON ACTION
         addTaskButton.setOnAction(event -> addTask());
+
+        Button cancelButton = new Button("Cancel");
+        cancelButton.setPrefHeight(40);
+        cancelButton.setStyle(
+                "-fx-background-color: #B93838;" +
+                        "-fx-text-fill: white;" +
+                        "-fx-font-size: 14px;" +
+                        "-fx-font-weight: bold;" +
+                        "-fx-background-radius: 8px;"
+        );
+        cancelButton.setOnAction(event -> getScene().getWindow().hide());
+        HBox buttons = new HBox(10, cancelButton, addTaskButton);
+        buttons.setAlignment(Pos.CENTER_RIGHT);
+
+        errorLabel.setStyle("-fx-text-fill: #B93838;");
+        errorLabel.setWrapText(true);
+        errorLabel.setVisible(false);
+        errorLabel.setManaged(false);
+
+        // Fill the shared form when editing an existing task
+        if (taskToEdit != null) {
+            taskNameField.setText(taskToEdit.getTitle());
+            descriptionField.setText(taskToEdit.getDescription());
+            priorityBox.setValue(taskToEdit.getPriority());
+            dueDatePicker.setValue(taskToEdit.getDueDate());
+            for (Category category : categoryBox.getItems()) {
+                if (category.getName().equals(taskToEdit.getCategory())) {
+                    categoryBox.setValue(category);
+                    break;
+                }
+            }
+        }
 
         // ADD EVERYTHING TO PANEL
         getChildren().addAll(
@@ -125,7 +173,8 @@ public class AddNewTaskPanel extends VBox {
                 priorityBox,
                 dueDateLabel,
                 dueDatePicker,
-                addTaskButton
+                errorLabel,
+                buttons
         );
 
         setStyle("-fx-background-color: #EAF5FF;");
@@ -144,22 +193,31 @@ public class AddNewTaskPanel extends VBox {
 
         // VALIDATION
         if (taskName == null || taskName.trim().isEmpty()) {
-            System.out.println("Please enter a task name.");
+            showError("Please enter a task name.");
             return;
         }
 
         if (selectedCategory == null) {
-            System.out.println("Please select a category.");
+            showError("Please select a category.");
             return;
         }
 
         if (priority == null) {
-            System.out.println("Please select a priority.");
+            showError("Please select a priority.");
             return;
         }
 
         if (dueDate == null) {
-            System.out.println("Please select a due date.");
+            showError("Please select a due date.");
+            return;
+        }
+
+        if (taskToEdit != null) {
+            taskService.updateTask(
+                    taskToEdit.getId(), taskName.trim(), description,
+                    selectedCategory.getName(), priority, dueDate
+            );
+            getScene().getWindow().hide();
             return;
         }
 
@@ -180,6 +238,37 @@ public class AddNewTaskPanel extends VBox {
         showSuccess(taskName);
     }
 
+    // Use the same window dimensions and scrolling for both Add and Edit
+    public static void showWindow(TaskService taskService, Task task,
+                                  Window owner, Runnable onClose) {
+        AddNewTaskPanel form = new AddNewTaskPanel(taskService, task);
+
+        Stage stage = new Stage();
+        stage.initOwner(owner);
+        stage.initModality(Modality.WINDOW_MODAL);
+        stage.setTitle(task == null ? "Add New Task" : "Edit Task");
+        Scene scene = new Scene(scrollableForm(form), 450, 650);
+        scene.getStylesheets().add(
+                AddNewTaskPanel.class.getResource("/task-calendar.css").toExternalForm()
+        );
+        stage.setScene(scene);
+        stage.setOnHidden(event -> onClose.run());
+        stage.show();
+    }
+
+    private static ScrollPane scrollableForm(AddNewTaskPanel form) {
+        ScrollPane scrollPane = new ScrollPane(form);
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background: #EAF5FF; -fx-background-color: #EAF5FF;");
+        return scrollPane;
+    }
+
+    private void showError(String message) {
+        errorLabel.setText(message);
+        errorLabel.setVisible(true);
+        errorLabel.setManaged(true);
+    }
+
     private void showSuccess(String taskTitle) {
         Label message = new Label("Task successfully added!");
         message.setWrapText(true);
@@ -194,7 +283,7 @@ public class AddNewTaskPanel extends VBox {
 
         Button addAnotherButton = new Button("Add Another Task");
         addAnotherButton.setOnAction(event ->
-                getScene().setRoot(new AddNewTaskPanel(taskService))
+                getScene().setRoot(scrollableForm(new AddNewTaskPanel(taskService)))
         );
 
         setAlignment(Pos.CENTER);

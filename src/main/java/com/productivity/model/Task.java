@@ -3,9 +3,12 @@
 package com.productivity.model;
 
 import java.time.LocalDate;
+import java.util.UUID;
 
 // define what a task stores
 public class Task {
+    // Identify this task even when its title matches another task's title
+    private final UUID id = UUID.randomUUID();
     private String title;
     private String description;
     private String category;
@@ -24,6 +27,10 @@ public class Task {
     }
 
     // define getters so other classes can read private fields
+    public UUID getId() {
+        return id;
+    }
+
     public String getTitle() {
         return title;
     }
