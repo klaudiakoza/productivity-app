@@ -1,27 +1,42 @@
 package com.productivity;
 
 import com.productivity.model.Task;
+import com.productivity.model.User;
 import com.productivity.repository.TaskRepository;
 import com.productivity.service.TaskService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class TaskServiceTest {
-    private final TaskRepository repository = new TaskRepository();
-    private final TaskService service = new TaskService(repository);
+    @TempDir
+    Path dataDirectory;
+
+    private TaskRepository repository;
+    private TaskService service;
+
+    @BeforeEach
+    void setUp() {
+        User testUser = new User("Test User");
+        repository = new TaskRepository(testUser, dataDirectory);
+        service = new TaskService(repository);
+    }
     private final LocalDate dueDate = LocalDate.of(2026, 12, 5);
 
-    private Task addHomework() {
+    private Task addHomework() throws IOException {
         service.addTask("Homework", "Study Java", "School", "High", dueDate);
         return service.getAllTasks().getLast();
     }
 
     @Test
-    void completingDuplicateTitleChangesOnlySelectedTask() {
+    void completingDuplicateTitleChangesOnlySelectedTask() throws IOException {
         Task first = addHomework();
         Task second = addHomework();
 
@@ -33,7 +48,7 @@ public class TaskServiceTest {
     }
 
     @Test
-    void editingDuplicateTitlePreservesIdentityAndCategoryGroups() {
+    void editingDuplicateTitlePreservesIdentityAndCategoryGroups() throws IOException {
         Task first = addHomework();
         Task second = addHomework();
         UUID originalId = second.getId();
@@ -54,7 +69,7 @@ public class TaskServiceTest {
     }
 
     @Test
-    void removingDuplicateTitleDeletesOnlySelectedTask() {
+    void removingDuplicateTitleDeletesOnlySelectedTask() throws IOException {
         Task first = addHomework();
         Task second = addHomework();
 
@@ -67,7 +82,7 @@ public class TaskServiceTest {
     }
 
     @Test
-    void unknownIdDoesNotChangeOtherTasks() {
+    void unknownIdDoesNotChangeOtherTasks() throws IOException {
         Task task = addHomework();
         UUID unknownId = UUID.randomUUID();
 

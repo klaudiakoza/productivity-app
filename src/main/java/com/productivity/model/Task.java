@@ -2,11 +2,13 @@
 
 package com.productivity.model;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.UUID;
 
 // define what a task stores
-public class Task {
+public class Task implements Serializable {
+    private static final long serialVersionUID = 1;
     // Identify this task even when its title matches another task's title
     private final UUID id = UUID.randomUUID();
     private String title;

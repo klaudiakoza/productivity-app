@@ -5,7 +5,7 @@ package com.productivity.ui;
 
 import com.productivity.service.TaskService;
 import com.productivity.model.Task;
-
+import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.control.CheckBox;
 import javafx.scene.layout.VBox;
@@ -13,6 +13,7 @@ import javafx.scene.layout.HBox;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
@@ -244,11 +245,20 @@ public class DashboardPanel extends VBox {
                 CheckBox taskBox = new CheckBox(task.getTitle());
                 taskBox.setSelected(task.isCompleted());
                 taskBox.setWrapText(true);
-                taskBox.setOnAction(e -> {
-                    taskService.markTaskCompleted(
-                            task.getId(),
-                            taskBox.isSelected()
-                    );
+                taskBox.setOnAction(event -> {
+                    try {
+                        taskService.markTaskCompleted(
+                                task.getId(),
+                                taskBox.isSelected()
+                        );
+                    } catch (IOException exception) {
+                        new Alert(
+                                Alert.AlertType.ERROR,
+                                "Could not save completion status:\n"
+                                        + exception.getMessage()
+                        ).showAndWait();
+                    }
+
                     updateCounters();
                 });
                 todayTasksSection.getChildren().add(taskBox);

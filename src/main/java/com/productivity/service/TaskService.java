@@ -4,6 +4,7 @@ package com.productivity.service;
 import com.productivity.model.Task;
 import com.productivity.repository.TaskRepository;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.UUID;
@@ -11,23 +12,22 @@ import java.util.UUID;
 public class TaskService {
     private final TaskRepository taskRepository;
 
-    public TaskService() {
-        this(new TaskRepository());
-    }
-
     // store the repository provided when this service is created
     public TaskService(TaskRepository taskRepository) {
         this.taskRepository = taskRepository;
     }
 
     // create a task and store it in the repository
-    public void addTask(String title, String description, String category, String priority, LocalDate dueDate) {
+    public void addTask(String title, String description, String category, String priority, LocalDate dueDate)
+            throws IOException {
         Task newTask = new Task(title, description, category, priority, dueDate);
         taskRepository.addTask(newTask);
+        taskRepository.saveTasks();
     }
 
     // Find a task by its unique ID and update its details
-    public void updateTask(UUID id, String newTitle, String description, String category, String priority, LocalDate dueDate){
+    public void updateTask(UUID id, String newTitle, String description, String category, String priority, LocalDate dueDate)
+            throws IOException {
         Task task = taskRepository.findTaskById(id);
 
         if (task != null) {
@@ -41,15 +41,17 @@ public class TaskService {
 
             // update the category grouping after changing the task
             taskRepository.updateTaskCategory(task, oldCategory);
+            taskRepository.saveTasks();
         }
     }
 
     // Find a task by its unique ID and remove it from the repository
-    public void deleteTask(UUID id){
+    public void deleteTask(UUID id) throws IOException {
         Task task = taskRepository.findTaskById(id);
 
         if(task != null){
             taskRepository.deleteTask(task);
+            taskRepository.saveTasks();
         }
     }
 
@@ -101,11 +103,12 @@ public class TaskService {
     }
 
     // Find a task by its unique ID and change its completion status
-    public void markTaskCompleted(UUID id, boolean completed){
+    public void markTaskCompleted(UUID id, boolean completed) throws IOException {
         Task task = taskRepository.findTaskById(id);
 
         if(task != null){
             task.setCompleted(completed);
+            taskRepository.saveTasks();
         }
     }
 

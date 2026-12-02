@@ -6,18 +6,14 @@ package com.productivity.ui;
 import com.productivity.model.Task;
 import com.productivity.service.TaskService;
 
+import java.io.IOException;
 import java.util.ArrayList;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
-import javafx.scene.control.ScrollPane;
 
 public class TaskPanel extends ScrollPane {
     private final VBox taskContent = new VBox(15);
@@ -161,12 +157,20 @@ public class TaskPanel extends ScrollPane {
             completedBox.setSelected(task.isCompleted());
 
             // use the service to update the task's completion status
-            completedBox.setOnAction(event ->
+            completedBox.setOnAction(event -> {
+                try {
                     taskService.markTaskCompleted(
                             task.getId(),
                             completedBox.isSelected()
-                    )
-            );
+                    );
+                } catch (IOException exception) {
+                    new Alert(
+                            Alert.AlertType.ERROR,
+                            "Could not save completion status:\n"
+                                    + exception.getMessage()
+                    ).showAndWait();
+                }
+            });
 
             Label details = new Label(
                     task.getCategory() + " | Importance: "
@@ -183,7 +187,15 @@ public class TaskPanel extends ScrollPane {
 
             // run these instructions when the button is clicked
             removeButton.setOnAction(event -> {
-                taskService.deleteTask(task.getId());
+                try {
+                    taskService.deleteTask(task.getId());
+                } catch (IOException exception) {
+                    new Alert(
+                            Alert.AlertType.ERROR,
+                            "The task was removed in memory, but saving failed:\n"
+                                    + exception.getMessage()
+                    ).showAndWait();
+                }
                 refreshTasks();
             });
 

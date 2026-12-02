@@ -23,6 +23,8 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 
 import com.productivity.service.TaskService;
+
+import java.io.IOException;
 import java.time.LocalDate;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.ListCell;
@@ -228,30 +230,42 @@ public class AddNewTaskPanel extends VBox {
             return;
         }
 
-        if (taskToEdit != null) {
-            taskService.updateTask(
-                    taskToEdit.getId(), taskName.trim(), description,
-                    selectedCategory.getName(), priority, dueDate
+        try {
+            if (taskToEdit != null) {
+                taskService.updateTask(
+                        taskToEdit.getId(),
+                        taskName.trim(),
+                        description,
+                        selectedCategory.getName(),
+                        priority,
+                        dueDate
+                );
+
+                getScene().getWindow().hide();
+                return;
+            }
+
+            taskService.addTask(
+                    taskName.trim(),
+                    description,
+                    selectedCategory.getName(),
+                    priority,
+                    dueDate
             );
-            getScene().getWindow().hide();
-            return;
+
+            System.out.println("Task successfully added!");
+            System.out.println("Title: " + taskName.trim());
+            System.out.println("Category: " + selectedCategory.getName());
+            System.out.println("Priority: " + priority);
+
+            showSuccess(taskName.trim());
+
+        } catch (IOException exception) {
+            showError(
+                    "The change is in memory, but could not be saved:\n"
+                            + exception.getMessage()
+            );
         }
-
-        // CREATE AND STORE THE TASK TO REPOSITORY
-        taskService.addTask(
-                taskName,
-                description,
-                selectedCategory.getName(),
-                priority,
-                dueDate
-        );
-
-        System.out.println("Task successfully added!");
-        System.out.println("Title: " + taskName);
-        System.out.println("Category: " + selectedCategory.getName());
-        System.out.println("Priority: " + priority);
-
-        showSuccess(taskName);
     }
 
     // Use the same window dimensions and scrolling for both Add and Edit

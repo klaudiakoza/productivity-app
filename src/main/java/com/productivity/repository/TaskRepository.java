@@ -2,15 +2,24 @@
 
 package com.productivity.repository;
 import com.productivity.model.Task;
+import com.productivity.model.User;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.UUID;
+import java.io.IOException;
+import java.nio.file.Path;
 
 public class TaskRepository {
     private ArrayList<Task> tasks = new ArrayList<>(); //  create the list of all tasks
     private HashMap<String, ArrayList<Task>> tasksByCategory = new HashMap<>(); // create the map that groups tasks
+    private final Path taskFile;
+    private final TaskFileStorage fileStorage = new TaskFileStorage();
+
+    public TaskRepository(User user, Path dataDirectory) {
+        taskFile = dataDirectory.resolve("tasks").resolve(user.getId().toString() + ".dat");
+    }
 
     public void addTask(Task task){
         tasks.add(task); // add task to the main list
@@ -106,5 +115,23 @@ public class TaskRepository {
         if(tasksByCategory.get(category).isEmpty()){
             tasksByCategory.remove(category);
         }
+    }
+
+    // loads the current user's saved tasks. Once loaded, remakes task list and category groups
+    public void loadTasks() throws IOException {
+        ArrayList<Task> loadedTasks = fileStorage.loadTasks(taskFile);
+
+        // Only replace existing data after loading succeeds.
+        tasks.clear();
+        tasksByCategory.clear();
+
+        for (Task task : loadedTasks) {
+            addTask(task);
+        }
+    }
+
+    // saves current user's task list to their task file
+    public void saveTasks() throws IOException {
+        fileStorage.saveTasks(taskFile, tasks);
     }
 }

@@ -1,4 +1,23 @@
 package com.productivity.model;
 
-public class User {
+import java.io.Serializable;
+import java.util.UUID;
+
+public class User implements Serializable {
+    private static final long serialVersionUID = 1;
+
+    private final UUID id;
+    private final String username;
+
+    public User(String username) {
+        this.id = UUID.randomUUID();
+        this.username = username.trim();
+    }
+
+    public UUID getId() { return this.id; }
+
+    public String getUsername() { return this.username; }
+
+    @Override
+    public String toString() { return username; }
 }

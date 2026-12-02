@@ -1,6 +1,17 @@
+com/productivity/model/Task.class
+com/productivity/service/TaskService.class
 com/productivity/ui/AddNewTaskPanel.class
 com/productivity/repository/CategoryRepository.class
+com/productivity/ui/TaskPanel.class
+com/productivity/service/TaskValidationService.class
+com/productivity/repository/UserRepository.class
 com/productivity/repository/TaskFileStorage.class
 com/productivity/ui/CalendarPanel.class
+com/productivity/model/Category.class
+com/productivity/ui/MainFrame.class
+com/productivity/model/User.class
+com/productivity/ui/DashboardPanel.class
 com/productivity/ui/AddNewTaskPanel$1.class
+com/productivity/repository/TaskRepository.class
 com/productivity/ui/SidebarPanel.class
+com/productivity/Main.class
