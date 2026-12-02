@@ -163,6 +163,18 @@ public class MainFrame extends Application {
         );
         root.setLeft(sidebar);
 
+        // Keep navigation highlighted even when a dashboard shortcut opens a page
+        sidebar.setActivePage("Dashboard");
+        root.centerProperty().addListener((observable, previousPage, currentPage) -> {
+            if (currentPage instanceof DashboardPanel) {
+                sidebar.setActivePage("Dashboard");
+            } else if (currentPage instanceof TaskPanel) {
+                sidebar.setActivePage("My Tasks");
+            } else if (currentPage instanceof CalendarPanel) {
+                sidebar.setActivePage("Calendar");
+            }
+        });
+
         // window size
         Scene scene = new Scene(root, 1200, 800);
 
@@ -173,7 +185,7 @@ public class MainFrame extends Application {
                 getClass().getResource("/task-calendar.css").toExternalForm()
         );
 
-        stage.setTitle("Better Tasks: Your Productivity Tool");
+        stage.setTitle("All Done: Your Productivity Tool");
         stage.setScene(scene);
         // save tasks when closing and keep the window open if saving fails
         stage.setOnCloseRequest(event -> {

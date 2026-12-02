@@ -15,8 +15,13 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.css.PseudoClass;
+import java.util.ArrayList;
 
 public class SidebarPanel extends VBox {
+    private static final PseudoClass ACTIVE_PAGE = PseudoClass.getPseudoClass("active-page");
+    private final ArrayList<Button> navigationButtons = new ArrayList<>();
+
     public SidebarPanel(Runnable openTaskPanel, Runnable openDashboard, Runnable openCalendar) {
 
         // sidebar layout
@@ -65,32 +70,12 @@ public class SidebarPanel extends VBox {
         tasksButton.setOnAction(e -> openTaskPanel.run());
         Button calendarButton = new Button("Calendar");
         calendarButton.setOnAction(event -> openCalendar.run());
-        calendarButton.setOnAction(event -> openCalendar.run());
         Button settingsButton = new Button("Settings");
 
-        // style for regular navigation buttons
-        String buttonStyle =
-                "-fx-background-color: transparent;" +
-                        "-fx-text-fill: #E5E7EB;" +
-                        "-fx-font-size: 13px;" +
-                        "-fx-alignment: CENTER_LEFT;" +
-                        "-fx-padding: 10 12;" +
-                        "-fx-background-radius: 6;" +
-                        "-fx-cursor: hand;";
-
-        // apply regular style
-        dashboardButton.setStyle(buttonStyle);
-        tasksButton.setStyle(buttonStyle);
-        calendarButton.setStyle(buttonStyle);
-        settingsButton.setStyle(buttonStyle);
-
-        // apply hover colors and restore each button's original style on exit
+        // CSS handles hover and keeps the current page highlighted
         for (Button button : new Button[]{dashboardButton, tasksButton, calendarButton, settingsButton}) {
-            String normalStyle = button.getStyle();
-            button.setOnMouseEntered(e -> button.setStyle(normalStyle
-                    + "-fx-background-color: #1E73BE;"
-                    + "-fx-text-fill: white;"));
-            button.setOnMouseExited(e -> button.setStyle(normalStyle));
+            button.getStyleClass().add("sidebar-navigation");
+            navigationButtons.add(button);
         }
 
         // make buttons fill the sidebar width
@@ -111,5 +96,12 @@ public class SidebarPanel extends VBox {
                 spacer,
                 settingsButton
         );
+    }
+
+    // Mark only the button corresponding to the displayed page as active
+    public void setActivePage(String pageName) {
+        for (Button button : navigationButtons) {
+            button.pseudoClassStateChanged(ACTIVE_PAGE, button.getText().equals(pageName));
+        }
     }
 }

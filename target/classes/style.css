@@ -32,11 +32,11 @@
 
 /* SOFT BLUE-GRAY CARD SHADOWS */
 .summary-card, .content-card, .card-shadow {
-    -fx-effect: dropshadow(gaussian, rgba(30, 55, 80, 0.14), 14, 0.08, 0, 4);
+    -fx-effect: dropshadow(gaussian, rgba(30, 55, 80, 0.08), 12, 0, 0, 2);
 }
 
 .action-card:hover {
-    -fx-effect: dropshadow(gaussian, rgba(30, 55, 80, 0.22), 18, 0.10, 0, 6);
+    -fx-effect: dropshadow(gaussian, rgba(30, 55, 80, 0.12), 14, 0, 0, 3);
 }
 
 /* BUTTONS */
@@ -50,6 +50,22 @@
 
 .button:hover {
     -fx-background-color: #6353C5;
+}
+
+/* Sidebar buttons keep the current page highlighted after the mouse leaves. */
+.sidebar-navigation {
+    -fx-background-color: transparent;
+    -fx-text-fill: #E5E7EB;
+    -fx-font-size: 13px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 10 12;
+    -fx-background-radius: 6;
+}
+
+.sidebar-navigation:hover,
+.sidebar-navigation:active-page {
+    -fx-background-color: #1E73BE;
+    -fx-text-fill: white;
 }
 
 /* TEXT FIELDS */
@@ -77,8 +93,18 @@
 }
 
 .add-task-card {
-    -fx-border-color: #123B5A;
+    -fx-border-color: #14558D;
     -fx-border-width: 2px;
     -fx-border-radius: 8px;
+    -fx-effect: dropshadow(
+            gaussian, rgba(30, 115, 190, 0.14), 14, 0, 0, 3
+    );
+}
+
+.add-task-card:hover {
+    -fx-effect: dropshadow(
+            gaussian, rgba(30, 115, 190, 0.20), 18, 0, 0, 4
+    );
+    -fx-translate-y: -3px;
 }
 

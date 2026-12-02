@@ -27,7 +27,6 @@ import com.productivity.service.TaskService;
 import java.io.IOException;
 import java.time.LocalDate;
 import javafx.scene.control.TextArea;
-import javafx.scene.control.ListCell;
 
 public class AddNewTaskPanel extends VBox {
 
