@@ -45,9 +45,7 @@ public class TaskFileStorage {
     public void saveTasks(Path file, ArrayList<Task> tasks) throws IOException {
         Path destination = file.toAbsolutePath();
         Files.createDirectories(destination.getParent());
-        Path temporaryFile = destination.resolveSibling(
-                destination.getFileName().toString() + ".tmp"
-        );
+        Path temporaryFile = temporaryFileFor(destination);
         try {
             try (ObjectOutputStream output = new ObjectOutputStream(Files.newOutputStream(temporaryFile))) {
                 output.writeObject(tasks);
@@ -56,5 +54,14 @@ public class TaskFileStorage {
         } finally {
             Files.deleteIfExists(temporaryFile);
         }
+    }
+
+    static void deleteTasks(Path file) throws IOException {
+        Files.deleteIfExists(temporaryFileFor(file));
+        Files.deleteIfExists(file);
+    }
+
+    private static Path temporaryFileFor(Path file) {
+        return file.resolveSibling(file.getFileName() + ".tmp");
     }
 }

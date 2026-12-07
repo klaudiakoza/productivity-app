@@ -9,6 +9,7 @@ import com.productivity.service.TaskService;
 import java.io.IOException;
 import java.util.ArrayList;
 
+import javafx.css.PseudoClass;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
@@ -16,6 +17,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.layout.HBox;
 
 public class TaskPanel extends ScrollPane {
+    private static final PseudoClass COMPLETED = PseudoClass.getPseudoClass("completed");
     private final VBox taskContent = new VBox(15);
 
     private final TaskService taskService;
@@ -28,6 +30,7 @@ public class TaskPanel extends ScrollPane {
         this.taskService = taskService;
 
         // Display taskContent inside the scroll pane
+        getStyleClass().add("task-panel");
         setContent(taskContent);
         setFitToWidth(true);
         setHbarPolicy(ScrollBarPolicy.NEVER);
@@ -222,6 +225,10 @@ public class TaskPanel extends ScrollPane {
             } else if ("Low".equals(task.getPriority())) {
                 taskCard.getStyleClass().add("calendar-priority-low");
             }
+
+            taskCard.pseudoClassStateChanged(COMPLETED, task.isCompleted());
+            completedBox.selectedProperty().addListener((observable, wasSelected, isSelected) ->
+                    taskCard.pseudoClassStateChanged(COMPLETED, isSelected));
 
             taskContent.getChildren().add(taskCard);
         }

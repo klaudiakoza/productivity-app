@@ -10,12 +10,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.UUID;
 
 public class UserRepository {
     private ArrayList<User> users = new ArrayList<>();
+    private final Path dataDirectory;
     private final Path usersFile;
 
     public UserRepository(Path dataDirectory) {
+        this.dataDirectory = dataDirectory;
         usersFile = dataDirectory.resolve("users.dat");
     }
 
@@ -79,6 +82,33 @@ public class UserRepository {
             throw exception;
         }
         return newUser;
+    }
+
+    public void removeUser(UUID id) throws IOException {
+        for (int index = 0; index < users.size(); index++) {
+            if (users.get(index).getId().equals(id)) {
+                User removedUser = users.remove(index);
+                try {
+                    saveUsers();
+                } catch (IOException exception) {
+                    users.add(index, removedUser);
+                    throw exception;
+                }
+                try {
+                    TaskFileStorage.deleteTasks(TaskRepository.taskFileFor(dataDirectory, id));
+                } catch (IOException exception) {
+                    users.add(index, removedUser);
+                    try {
+                        saveUsers();
+                    } catch (IOException rollbackException) {
+                        users.remove(index);
+                        exception.addSuppressed(rollbackException);
+                    }
+                    throw exception;
+                }
+                return;
+            }
+        }
     }
 
     public ArrayList<User> getAllUsers() {

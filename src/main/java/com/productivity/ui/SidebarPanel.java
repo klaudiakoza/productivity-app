@@ -13,6 +13,7 @@ import javafx.scene.control.Button;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.css.PseudoClass;
@@ -22,7 +23,8 @@ public class SidebarPanel extends VBox {
     private static final PseudoClass ACTIVE_PAGE = PseudoClass.getPseudoClass("active-page");
     private final ArrayList<Button> navigationButtons = new ArrayList<>();
 
-    public SidebarPanel(Runnable openTaskPanel, Runnable openDashboard, Runnable openCalendar) {
+    public SidebarPanel(String username, Runnable openTaskPanel, Runnable openDashboard,
+                        Runnable openCalendar, Runnable changeUser) {
 
         // sidebar layout
         setSpacing(15);
@@ -35,7 +37,7 @@ public class SidebarPanel extends VBox {
         allText.setStyle(
                 "-fx-font-size: 24px;" +
                         "-fx-font-weight: bold;" +
-                        "-fx-text-fill: #2B80CA;"
+                        "-fx-text-fill: #3B8FD6;"
         );
 
         Label doneText = new Label("Done");
@@ -70,10 +72,11 @@ public class SidebarPanel extends VBox {
         tasksButton.setOnAction(e -> openTaskPanel.run());
         Button calendarButton = new Button("Calendar");
         calendarButton.setOnAction(event -> openCalendar.run());
-        Button settingsButton = new Button("Settings");
+        Button changeUserButton = new Button("Change User");
+        changeUserButton.setOnAction(event -> changeUser.run());
 
         // CSS handles hover and keeps the current page highlighted
-        for (Button button : new Button[]{dashboardButton, tasksButton, calendarButton, settingsButton}) {
+        for (Button button : new Button[]{dashboardButton, tasksButton, calendarButton, changeUserButton}) {
             button.getStyleClass().add("sidebar-navigation");
             navigationButtons.add(button);
         }
@@ -82,10 +85,16 @@ public class SidebarPanel extends VBox {
         dashboardButton.setMaxWidth(Double.MAX_VALUE);
         tasksButton.setMaxWidth(Double.MAX_VALUE);
         calendarButton.setMaxWidth(Double.MAX_VALUE);
-        settingsButton.setMaxWidth(Double.MAX_VALUE);
+        changeUserButton.setMaxWidth(Double.MAX_VALUE);
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
+
+        Label activeProfile = new Label("Active profile: " + username);
+        activeProfile.getStyleClass().add("active-profile");
+        activeProfile.setMinWidth(0);
+        activeProfile.setMaxWidth(175);
+        activeProfile.setTooltip(new Tooltip(activeProfile.getText()));
 
         // add components to sidebar
         getChildren().addAll(
@@ -94,7 +103,8 @@ public class SidebarPanel extends VBox {
                 tasksButton,
                 calendarButton,
                 spacer,
-                settingsButton
+                activeProfile,
+                changeUserButton
         );
     }
 

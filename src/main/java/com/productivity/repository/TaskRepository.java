@@ -18,7 +18,11 @@ public class TaskRepository {
     private final TaskFileStorage fileStorage = new TaskFileStorage();
 
     public TaskRepository(User user, Path dataDirectory) {
-        taskFile = dataDirectory.resolve("tasks").resolve(user.getId().toString() + ".dat");
+        taskFile = taskFileFor(dataDirectory, user.getId());
+    }
+
+    static Path taskFileFor(Path dataDirectory, UUID userId) {
+        return dataDirectory.resolve("tasks").resolve(userId + ".dat");
     }
 
     public void addTask(Task task){

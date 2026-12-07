@@ -103,15 +103,10 @@ public class DashboardPanel extends VBox {
         completedNumber.setMinWidth(60);
         Label completedTitle = new Label("Completed");
         VBox completedCard = new VBox(completedNumber, completedTitle);
-        completedCard.getStyleClass().add("card-shadow");
+        completedCard.getStyleClass().addAll("card-shadow", "completed-summary-card");
         completedCard.setPadding(new Insets(20));
         completedCard.setSpacing(8);
         completedCard.setPrefWidth(180);
-        completedCard.setStyle(
-                "-fx-background-color: #E8F4EA;" +
-                        "-fx-background-radius: 8;"
-        );
-
         summaryBox.getChildren().addAll(
                 totalCard,
                 inProgressCard,
