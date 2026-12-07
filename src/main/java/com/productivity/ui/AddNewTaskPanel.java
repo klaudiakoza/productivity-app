@@ -29,6 +29,11 @@ import java.time.LocalDate;
 import javafx.scene.control.TextArea;
 
 public class AddNewTaskPanel extends VBox {
+    private static final String BUTTON_STYLE = "-fx-text-fill: white;"
+            + "-fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 8px;"
+            + "-fx-cursor: hand;";
+    private static final String PRIMARY_BUTTON_STYLE = "-fx-background-color: #1E73BE;" + BUTTON_STYLE;
+    private static final String CANCEL_BUTTON_STYLE = "-fx-background-color: #B93838;" + BUTTON_STYLE;
 
     // Task input
     private TextField taskNameField;
@@ -110,12 +115,11 @@ public class AddNewTaskPanel extends VBox {
         Label dueDateLabel = new Label("Due Date");
         dueDatePicker = new DatePicker();
 
-        // disable dates before today in both the Add and Edit calendars
         dueDatePicker.setDayCellFactory(picker -> new DateCell() {
             @Override
             public void updateItem(LocalDate date, boolean empty) {
                 super.updateItem(date, empty);
-                setDisable(empty || date == null || date.isBefore(LocalDate.now()));
+                setDisable(empty || !isAllowedDueDate(date));
             }
         });
         dueDatePicker.setPromptText("Choose due date");
@@ -128,26 +132,14 @@ public class AddNewTaskPanel extends VBox {
         addTaskButton.setPrefWidth(150);
         addTaskButton.setPrefHeight(40);
 
-        addTaskButton.setStyle(
-                "-fx-background-color: #1E73BE;" +
-                        "-fx-text-fill: white;" +
-                        "-fx-font-size: 14px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-background-radius: 8px;"
-        );
+        addTaskButton.setStyle(PRIMARY_BUTTON_STYLE);
 
         // BUTTON ACTION
         addTaskButton.setOnAction(event -> addTask());
 
         Button cancelButton = new Button("Cancel");
         cancelButton.setPrefHeight(40);
-        cancelButton.setStyle(
-                "-fx-background-color: #B93838;" +
-                        "-fx-text-fill: white;" +
-                        "-fx-font-size: 14px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-background-radius: 8px;"
-        );
+        cancelButton.setStyle(CANCEL_BUTTON_STYLE);
         cancelButton.setOnAction(event -> getScene().getWindow().hide());
         HBox buttons = new HBox(10, cancelButton, addTaskButton);
         buttons.setAlignment(Pos.CENTER_RIGHT);
@@ -191,6 +183,12 @@ public class AddNewTaskPanel extends VBox {
         setStyle("-fx-background-color: #EAF5FF;");
     }
 
+    private boolean isAllowedDueDate(LocalDate date) {
+        // An overdue task can keep its original due date when edited.
+        return date != null && (!date.isBefore(LocalDate.now())
+                || (taskToEdit != null && date.equals(taskToEdit.getDueDate())));
+    }
+
     // ADD TASK METHOD
     private void addTask() {
 
@@ -223,8 +221,7 @@ public class AddNewTaskPanel extends VBox {
             return;
         }
 
-        // Also reject past dates entered by typing
-        if (dueDate.isBefore(LocalDate.now())) {
+        if (!isAllowedDueDate(dueDate)) {
             showError("Please choose today or a future date.");
             return;
         }
@@ -308,9 +305,11 @@ public class AddNewTaskPanel extends VBox {
         details.setWrapText(true);
 
         Button closeButton = new Button("Close");
+        closeButton.setStyle(CANCEL_BUTTON_STYLE);
         closeButton.setOnAction(event -> getScene().getWindow().hide());
 
-        Button addAnotherButton = new Button("Add Another Task");
+        Button addAnotherButton = new Button("+ Add Another Task");
+        addAnotherButton.setStyle(PRIMARY_BUTTON_STYLE);
         addAnotherButton.setOnAction(event ->
                 getScene().setRoot(scrollableForm(new AddNewTaskPanel(taskService)))
         );

@@ -112,6 +112,11 @@
     -fx-text-fill: #555B70;
 }
 
+.task-panel .content-card .overdue-label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #9B2C2C;
+}
+
 .add-task-card {
     -fx-border-color: #14558D;
     -fx-border-width: 2px;

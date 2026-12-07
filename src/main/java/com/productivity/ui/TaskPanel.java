@@ -7,6 +7,7 @@ import com.productivity.model.Task;
 import com.productivity.service.TaskService;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 
 import javafx.css.PseudoClass;
@@ -155,6 +156,7 @@ public class TaskPanel extends ScrollPane {
             );
         }
 
+        LocalDate today = LocalDate.now();
         for (Task task : displayedTasks) {
             CheckBox completedBox = new CheckBox(task.getTitle());
             completedBox.setSelected(task.isCompleted());
@@ -180,6 +182,16 @@ public class TaskPanel extends ScrollPane {
                             + task.getPriority() + " | Due: "
                             + task.getDueDate()
             );
+            HBox detailsRow = new HBox(8, details);
+            detailsRow.setAlignment(Pos.CENTER_LEFT);
+            LocalDate dueDate = task.getDueDate();
+            if (dueDate != null && dueDate.isBefore(today)) {
+                Label overdueLabel = new Label("Overdue");
+                overdueLabel.getStyleClass().add("overdue-label");
+                overdueLabel.visibleProperty().bind(completedBox.selectedProperty().not());
+                overdueLabel.managedProperty().bind(overdueLabel.visibleProperty());
+                detailsRow.getChildren().add(overdueLabel);
+            }
 
             // create a Remove button for this task
             Button removeButton = new Button("Remove");
@@ -214,7 +226,7 @@ public class TaskPanel extends ScrollPane {
             descriptionLabel.setWrapText(true);
 
             VBox taskCard = new VBox(
-                    5, completedBox, descriptionLabel, details, removeButton, editButton);
+                    5, completedBox, descriptionLabel, detailsRow, removeButton, editButton);
 
             taskCard.setPadding(new Insets(12));
             taskCard.getStyleClass().add("content-card");
