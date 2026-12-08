@@ -11,6 +11,8 @@ public class Task implements Serializable {
     private static final long serialVersionUID = 1;
     // Identify this task even when its title matches another task's title
     private final UUID id = UUID.randomUUID();
+
+    // Task information
     private String title;
     private String description;
     private String category;

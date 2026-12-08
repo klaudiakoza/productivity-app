@@ -25,6 +25,7 @@ public class TaskRepository {
         return dataDirectory.resolve("tasks").resolve(userId + ".dat");
     }
 
+    // Adds a task to the ArrayList and its category in the HashMap
     public void addTask(Task task){
         tasks.add(task); // add task to the main list
 
@@ -41,6 +42,7 @@ public class TaskRepository {
         return tasks;
     } // return all tasks
 
+    // Returns tasks belonging to a category
     public ArrayList<Task> getTasksByCategory(String category) {
         return tasksByCategory.get(category);
     }
@@ -97,6 +99,7 @@ public class TaskRepository {
         return matches;
     }
 
+    // Moves a task to its new category when its category changes.
     public void updateTaskCategory(Task task, String oldCategory){
         String newCategory = task.getCategory();
 
@@ -110,6 +113,7 @@ public class TaskRepository {
         }
     }
 
+    // Removes a task from storage and its category.
     public void deleteTask(Task task){
         tasks.remove(task);
 
