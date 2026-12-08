@@ -1,16 +1,16 @@
-/Users/klaudiakoza/CAL STATE LA/CS 1012/productivity-app/src/main/java/com/productivity/Main.java
-/Users/klaudiakoza/CAL STATE LA/CS 1012/productivity-app/src/main/java/com/productivity/model/Category.java
-/Users/klaudiakoza/CAL STATE LA/CS 1012/productivity-app/src/main/java/com/productivity/model/Task.java
-/Users/klaudiakoza/CAL STATE LA/CS 1012/productivity-app/src/main/java/com/productivity/model/User.java
-/Users/klaudiakoza/CAL STATE LA/CS 1012/productivity-app/src/main/java/com/productivity/repository/CategoryRepository.java
-/Users/klaudiakoza/CAL STATE LA/CS 1012/productivity-app/src/main/java/com/productivity/repository/TaskFileStorage.java
-/Users/klaudiakoza/CAL STATE LA/CS 1012/productivity-app/src/main/java/com/productivity/repository/TaskRepository.java
-/Users/klaudiakoza/CAL STATE LA/CS 1012/productivity-app/src/main/java/com/productivity/repository/UserRepository.java
-/Users/klaudiakoza/CAL STATE LA/CS 1012/productivity-app/src/main/java/com/productivity/service/TaskService.java
-/Users/klaudiakoza/CAL STATE LA/CS 1012/productivity-app/src/main/java/com/productivity/service/TaskValidationService.java
-/Users/klaudiakoza/CAL STATE LA/CS 1012/productivity-app/src/main/java/com/productivity/ui/AddNewTaskPanel.java
-/Users/klaudiakoza/CAL STATE LA/CS 1012/productivity-app/src/main/java/com/productivity/ui/CalendarPanel.java
-/Users/klaudiakoza/CAL STATE LA/CS 1012/productivity-app/src/main/java/com/productivity/ui/DashboardPanel.java
-/Users/klaudiakoza/CAL STATE LA/CS 1012/productivity-app/src/main/java/com/productivity/ui/MainFrame.java
-/Users/klaudiakoza/CAL STATE LA/CS 1012/productivity-app/src/main/java/com/productivity/ui/SidebarPanel.java
-/Users/klaudiakoza/CAL STATE LA/CS 1012/productivity-app/src/main/java/com/productivity/ui/TaskPanel.java
+/Users/alberto/Documents/Documents/CSULA/CS1012/CS1012FinalProject/productivity-app/src/main/java/com/productivity/Main.java
+/Users/alberto/Documents/Documents/CSULA/CS1012/CS1012FinalProject/productivity-app/src/main/java/com/productivity/model/Category.java
+/Users/alberto/Documents/Documents/CSULA/CS1012/CS1012FinalProject/productivity-app/src/main/java/com/productivity/model/Task.java
+/Users/alberto/Documents/Documents/CSULA/CS1012/CS1012FinalProject/productivity-app/src/main/java/com/productivity/model/User.java
+/Users/alberto/Documents/Documents/CSULA/CS1012/CS1012FinalProject/productivity-app/src/main/java/com/productivity/repository/CategoryRepository.java
+/Users/alberto/Documents/Documents/CSULA/CS1012/CS1012FinalProject/productivity-app/src/main/java/com/productivity/repository/TaskFileStorage.java
+/Users/alberto/Documents/Documents/CSULA/CS1012/CS1012FinalProject/productivity-app/src/main/java/com/productivity/repository/TaskRepository.java
+/Users/alberto/Documents/Documents/CSULA/CS1012/CS1012FinalProject/productivity-app/src/main/java/com/productivity/repository/UserRepository.java
+/Users/alberto/Documents/Documents/CSULA/CS1012/CS1012FinalProject/productivity-app/src/main/java/com/productivity/service/TaskService.java
+/Users/alberto/Documents/Documents/CSULA/CS1012/CS1012FinalProject/productivity-app/src/main/java/com/productivity/service/TaskValidationService.java
+/Users/alberto/Documents/Documents/CSULA/CS1012/CS1012FinalProject/productivity-app/src/main/java/com/productivity/ui/AddNewTaskPanel.java
+/Users/alberto/Documents/Documents/CSULA/CS1012/CS1012FinalProject/productivity-app/src/main/java/com/productivity/ui/CalendarPanel.java
+/Users/alberto/Documents/Documents/CSULA/CS1012/CS1012FinalProject/productivity-app/src/main/java/com/productivity/ui/DashboardPanel.java
+/Users/alberto/Documents/Documents/CSULA/CS1012/CS1012FinalProject/productivity-app/src/main/java/com/productivity/ui/MainFrame.java
+/Users/alberto/Documents/Documents/CSULA/CS1012/CS1012FinalProject/productivity-app/src/main/java/com/productivity/ui/SidebarPanel.java
+/Users/alberto/Documents/Documents/CSULA/CS1012/CS1012FinalProject/productivity-app/src/main/java/com/productivity/ui/TaskPanel.java

@@ -3,6 +3,7 @@ package com.productivity.model;
 import java.io.Serializable;
 import java.util.UUID;
 
+// defining user and implementing serializable for user profiles
 public class User implements Serializable {
     private static final long serialVersionUID = 1;
 
@@ -14,6 +15,7 @@ public class User implements Serializable {
         this.username = username.trim();
     }
 
+    // defining the getter functions, don't need setters since they are finals
     public UUID getId() { return this.id; }
 
     public String getUsername() { return this.username; }
