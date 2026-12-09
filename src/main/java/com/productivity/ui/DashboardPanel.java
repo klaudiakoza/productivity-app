@@ -1,5 +1,5 @@
 
-/** Displays task counts, today's tasks, upcoming deadlines, and shortcuts to add or view tasks. */
+/** Displays task counts, today's tasks, upcoming deadlines, and shortcuts. */
 
 package com.productivity.ui;
 
@@ -20,9 +20,9 @@ import java.util.Locale;
 
 public class DashboardPanel extends VBox {
     private TaskService taskService;
-    private Label totalNumber;
     private Label inProgressNumber;
     private Label completedNumber;
+    private final Label overdueNumber;
     private VBox todayTasksSection;
     private VBox upcomingDeadlinesSection;
 
@@ -61,23 +61,6 @@ public class DashboardPanel extends VBox {
         HBox summaryBox = new HBox();
         summaryBox.setSpacing(15);
 
-        totalNumber = new Label("0");
-        totalNumber.setStyle(
-                "-fx-font-family: 'Arial';" +
-                "-fx-font-size: 28px; " +
-                "-fx-font-weight: bold;");
-        totalNumber.setMinWidth(60);
-        Label totalTitle = new Label("Total Tasks");
-        VBox totalCard = new VBox(totalNumber, totalTitle);
-        totalCard.getStyleClass().add("card-shadow");
-        totalCard.setPadding(new Insets(20));
-        totalCard.setSpacing(8);
-        totalCard.setPrefWidth(180);
-        totalCard.setStyle(
-                "-fx-background-color: #F7F7F7;" +
-                        "-fx-background-radius: 8;"
-        );
-
         inProgressNumber = new Label("0");
         inProgressNumber.setStyle(
                 "-fx-font-family: 'Arial';" +
@@ -107,10 +90,24 @@ public class DashboardPanel extends VBox {
         completedCard.setPadding(new Insets(20));
         completedCard.setSpacing(8);
         completedCard.setPrefWidth(180);
+
+        overdueNumber = new Label("0");
+        overdueNumber.setStyle(
+                "-fx-font-family: 'Arial';" +
+                "-fx-font-size: 28px;" +
+                "-fx-font-weight: bold;");
+        overdueNumber.setMinWidth(60);
+        Label overdueTitle = new Label("Overdue");
+        VBox overdueCard = new VBox(8, overdueNumber, overdueTitle);
+        overdueCard.getStyleClass().add("card-shadow");
+        overdueCard.setPadding(new Insets(20));
+        overdueCard.setPrefWidth(180);
+        overdueCard.setStyle("-fx-background-color: #FBE4E4; -fx-background-radius: 8;");
+
         summaryBox.getChildren().addAll(
-                totalCard,
                 inProgressCard,
-                completedCard
+                completedCard,
+                overdueCard
         );
 
         getChildren().add(summaryBox);
@@ -119,7 +116,6 @@ public class DashboardPanel extends VBox {
         todayTasksSection = new VBox(15);
         todayTasksSection.setPadding(new Insets(20));
         todayTasksSection.getStyleClass().add("content-card");
-
 
         // UPCOMING DEADLINES SECTION
         upcomingDeadlinesSection = new VBox(10);
@@ -204,22 +200,30 @@ public class DashboardPanel extends VBox {
         updateCounters();
     }
     public void updateCounters() {
-        int total = taskService.getAllTasks().size();
+        LocalDate today = LocalDate.now();
+        int inProgress = 0;
         int completed = 0;
+        int overdue = 0;
 
         for (Task task : taskService.getAllTasks()) {
             if (task.isCompleted()) {
                 completed++;
+                continue;
+            }
+            inProgress++;
+            LocalDate dueDate = task.getDueDate();
+            if (dueDate != null && dueDate.isBefore(today)) {
+                overdue++;
             }
         }
 
-        totalNumber.setText(String.valueOf(total));
-        inProgressNumber.setText(String.valueOf(total - completed));
+        inProgressNumber.setText(String.valueOf(inProgress));
         completedNumber.setText(String.valueOf(completed));
-        updateTaskSections();
+        overdueNumber.setText(String.valueOf(overdue));
+        updateTaskSections(today);
     }
 
-    private void updateTaskSections() {
+    private void updateTaskSections(LocalDate today) {
         Label todayHeading = new Label("Today's Tasks");
         todayHeading.getStyleClass().add("heading");
         todayTasksSection.getChildren().setAll(todayHeading);
@@ -228,9 +232,7 @@ public class DashboardPanel extends VBox {
         deadlinesHeading.getStyleClass().add("heading");
         upcomingDeadlinesSection.getChildren().setAll(deadlinesHeading);
 
-        LocalDate today = LocalDate.now();
         LocalDate upcomingCutoff = today.plusDays(7);
-
 
         for (Task task : taskService.getAllTasks()) {
             LocalDate dueDate = task.getDueDate();
@@ -259,10 +261,9 @@ public class DashboardPanel extends VBox {
                     updateCounters();
                 });
                 todayTasksSection.getChildren().add(taskBox);
-
-            }   else if (dueDate.isAfter(today)
-                && !dueDate.isAfter(upcomingCutoff)
-                && !task.isCompleted()) {
+            } else if (dueDate.isAfter(today)
+                    && !dueDate.isAfter(upcomingCutoff)
+                    && !task.isCompleted()) {
                 Label deadline = new Label(task.getTitle() + " — Due: " + dueDate);
                 deadline.setWrapText(true);
                 upcomingDeadlinesSection.getChildren().add(deadline);
