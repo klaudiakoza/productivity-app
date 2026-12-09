@@ -229,6 +229,8 @@ public class DashboardPanel extends VBox {
         upcomingDeadlinesSection.getChildren().setAll(deadlinesHeading);
 
         LocalDate today = LocalDate.now();
+        LocalDate upcomingCutoff = today.plusDays(7);
+
 
         for (Task task : taskService.getAllTasks()) {
             LocalDate dueDate = task.getDueDate();
@@ -257,7 +259,10 @@ public class DashboardPanel extends VBox {
                     updateCounters();
                 });
                 todayTasksSection.getChildren().add(taskBox);
-            } else if (dueDate.isAfter(today) && !task.isCompleted()) {
+
+            }   else if (dueDate.isAfter(today)
+                && !dueDate.isAfter(upcomingCutoff)
+                && !task.isCompleted()) {
                 Label deadline = new Label(task.getTitle() + " — Due: " + dueDate);
                 deadline.setWrapText(true);
                 upcomingDeadlinesSection.getChildren().add(deadline);
