@@ -225,10 +225,7 @@ public class MainFrame extends Application {
         TaskService taskService = new TaskService(taskRepository);
 
         // create a dashboard in the center
-        DashboardPanel dashboard = new DashboardPanel(
-                taskService,
-                () -> root.setCenter(new TaskPanel(taskService))
-        );
+        DashboardPanel dashboard = new DashboardPanel(taskService);
 
         root.setCenter(dashboard);
 

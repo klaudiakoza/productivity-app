@@ -1,5 +1,5 @@
 
-/** Displays task counts, today's tasks, upcoming deadlines, and shortcuts. */
+/** Displays task counts, today's tasks, upcoming deadlines, and an add-task shortcut. */
 
 package com.productivity.ui;
 
@@ -16,6 +16,7 @@ import javafx.geometry.Pos;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 
 public class DashboardPanel extends VBox {
@@ -26,7 +27,7 @@ public class DashboardPanel extends VBox {
     private VBox todayTasksSection;
     private VBox upcomingDeadlinesSection;
 
-    public DashboardPanel(TaskService taskService, Runnable openTaskPanel) {
+    public DashboardPanel(TaskService taskService) {
         this.taskService = taskService;
 
         // set dashboard layout
@@ -128,22 +129,7 @@ public class DashboardPanel extends VBox {
         // QUICK ACTIONS SECTION
         VBox quickActionsSection = new VBox(15);
 
-        Label quickActionsHeading = new Label("Quick Actions");
-        quickActionsHeading.setStyle(
-                "-fx-font-size: 18px;" +
-                        "-fx-font-weight: bold;" +
-                        "-fx-text-fill: #222222;"
-        );
-
-        // create action cards
-        HBox actionCards = new HBox(15);
-
-        VBox addTaskCard = createActionCard(
-                "+",
-                "Add New Task",
-                "#1E73BE",
-                "#FFFFFF"
-        );
+        VBox addTaskCard = createActionCard("+", "Add New Task");
         addTaskCard.getStyleClass().add("add-task-card");
         // open New Task window when clicked
         addTaskCard.setOnMouseClicked(event ->
@@ -152,48 +138,8 @@ public class DashboardPanel extends VBox {
                 )
         );
 
-        addTaskCard.setStyle(
-                "-fx-background-color: #1E73BE;" +
-                        "-fx-background-radius: 8;" +
-                        "-fx-cursor: hand;"
-        );
-
-        addTaskCard.setOnMouseEntered(e ->
-                addTaskCard.setStyle(
-                        "-fx-background-color: #185C98;" +
-                                "-fx-background-radius: 8;" +
-                                "-fx-cursor: hand;"
-                )
-        );
-
-        addTaskCard.setOnMouseExited(e ->
-                addTaskCard.setStyle(
-                        "-fx-background-color: #1E73BE;" +
-                                "-fx-background-radius: 8;" +
-                                "-fx-cursor: hand;"
-                )
-        );
-
-        VBox viewTasksCard = createActionCard(
-                "☷",
-                "Manage Your Tasks",
-                "#EAF3FF",
-                "#3976BA"
-        );
-
-        viewTasksCard.setOnMouseClicked(e -> openTaskPanel.run());
-        viewTasksCard.setStyle(
-                viewTasksCard.getStyle() + "-fx-cursor: hand;"
-        );
-
-        actionCards.getChildren().addAll(
-                addTaskCard,
-                viewTasksCard
-        );
-
         quickActionsSection.getChildren().addAll(
-                quickActionsHeading,
-                actionCards
+                new HBox(addTaskCard)
         );
 
         getChildren().add(quickActionsSection);
@@ -264,7 +210,9 @@ public class DashboardPanel extends VBox {
             } else if (dueDate.isAfter(today)
                     && !dueDate.isAfter(upcomingCutoff)
                     && !task.isCompleted()) {
-                Label deadline = new Label(task.getTitle() + " — Due: " + dueDate);
+                long daysUntilDue = ChronoUnit.DAYS.between(today, dueDate);
+                String dayUnit = daysUntilDue == 1 ? "day" : "days";
+                Label deadline = new Label(task.getTitle() + " — Due in " + daysUntilDue + " " + dayUnit);
                 deadline.setWrapText(true);
                 upcomingDeadlinesSection.getChildren().add(deadline);
             }
@@ -278,22 +226,17 @@ public class DashboardPanel extends VBox {
         }
     }
 
-    private VBox createActionCard(String icon, String title,
-                                  String backgroundColor,
-                                  String textColor) {
+    private VBox createActionCard(String icon, String title) {
         Label iconLabel = new Label(icon);
-        iconLabel.setStyle("-fx-font-size: 24px; -fx-text-fill: " + textColor + ";");
+        iconLabel.getStyleClass().add("action-card-icon");
 
         Label titleLabel = new Label(title);
-        titleLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: " + textColor + ";");
+        titleLabel.getStyleClass().add("action-card-title");
 
         VBox card = new VBox(8, iconLabel, titleLabel);
         card.getStyleClass().addAll("card-shadow", "action-card");
         card.setPadding(new Insets(20));
         card.setPrefWidth(220);
-        card.setStyle("-fx-background-color: " + backgroundColor + ";"
-                + "-fx-background-radius: 8;");
-
         return card;
     }
 }

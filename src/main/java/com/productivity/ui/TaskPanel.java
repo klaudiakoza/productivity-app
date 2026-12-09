@@ -79,10 +79,11 @@ public class TaskPanel extends ScrollPane {
         taskContent.getChildren().add(heading);
 
         // add new task
-        Button addTaskButton = new Button("+ Add New Task");
+        Button addTaskButton = new Button("+ Add");
         addTaskButton.setStyle(
                 "-fx-background-color: #1E73BE;" +
-                        "-fx-text-fill: white;"
+                        "-fx-text-fill: white;" +
+                        "-fx-font-weight: bold;"
         );
 
         addTaskButton.setOnAction(event ->
