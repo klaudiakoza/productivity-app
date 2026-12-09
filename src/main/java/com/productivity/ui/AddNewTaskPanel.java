@@ -206,6 +206,16 @@ public class AddNewTaskPanel extends VBox {
             return;
         }
 
+        if (taskName.trim().length() > 50) {
+            showError("Task name must be 50 characters or fewer.");
+            return;
+        }
+
+        if (description != null && description.length() > 250) {
+            showError("Description must be 500 characters or fewer.");
+            return;
+        }
+
         if (selectedCategory == null) {
             showError("Please select a category.");
             return;
