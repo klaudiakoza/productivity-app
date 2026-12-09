@@ -49,6 +49,7 @@ public class MainFrame extends Application {
             return;
         }
 
+        // load saved profiles and ask which one to open
         UserRepository userRepository = new UserRepository(dataDirectory);
         Optional<User> selectedUser;
 
@@ -80,6 +81,7 @@ public class MainFrame extends Application {
         }
     }
 
+    // keep showing the menu until a profile is selected or the menu is closed
     private Optional<User> showProfileMenu(Stage stage, UserRepository userRepository) throws IOException {
         String createProfile = "Create a new profile";
         String removeProfile = "Remove a profile";
@@ -97,6 +99,7 @@ public class MainFrame extends Application {
                 return Optional.empty();
             }
 
+            // return to the menu after removing a profile or backing out of a picker
             if (createProfile.equals(action.get())) {
                 Optional<User> createdUser = showCreateProfile(stage, userRepository);
                 if (createdUser.isPresent()) {
@@ -114,6 +117,7 @@ public class MainFrame extends Application {
         }
     }
 
+    // ask for a username again if the repository rejects it
     private Optional<User> showCreateProfile(Stage stage, UserRepository userRepository) throws IOException {
         while (true) {
             TextInputDialog usernameDialog = new TextInputDialog();
@@ -144,6 +148,7 @@ public class MainFrame extends Application {
         cancelButton.setText(cancelLabel);
     }
 
+    // apply the app stylesheet directly when the main window is still hidden
     private void styleProfileDialog(Stage stage, Dialog<?> dialog) {
         if (stage.isShowing()) {
             dialog.initOwner(stage);
@@ -152,6 +157,7 @@ public class MainFrame extends Application {
         }
     }
 
+    // use the same profile picker for opening and removing profiles
     private Optional<User> chooseSavedProfile(Stage stage, UserRepository userRepository,
                                               String title, String header) {
         ArrayList<User> users = userRepository.getAllUsers();
@@ -173,6 +179,7 @@ public class MainFrame extends Application {
         return userDialog.showAndWait();
     }
 
+    // confirm before deleting a profile and its saved tasks
     private void showRemoveProfile(Stage stage, UserRepository userRepository) {
         Optional<User> selection = chooseSavedProfile(stage, userRepository,
                 "Remove Profile", "Select a profile to remove");
@@ -187,6 +194,7 @@ public class MainFrame extends Application {
         confirmation.setTitle("Remove Profile");
         confirmation.setHeaderText("Remove " + user.getUsername() + "?");
 
+        // make cancel the default so pressing enter does not remove the profile
         Button removeButton = (Button) confirmation.getDialogPane().lookupButton(ButtonType.OK);
         removeButton.setText("Remove");
         removeButton.setDefaultButton(false);
@@ -233,6 +241,7 @@ public class MainFrame extends Application {
         CalendarPanel calendar = new CalendarPanel(taskService);
 
         // create sidebar on the left side
+        // reuse the dashboard and build fresh task and calendar views when opened
         SidebarPanel sidebar = new SidebarPanel(
                 selectedUser.getUsername(),
                 () -> {
@@ -248,10 +257,12 @@ public class MainFrame extends Application {
                 () -> {
                     try {
                         Optional<User> selection = showProfileMenu(stage, userRepository);
+                        // keep the current workspace when the user cancels or picks the same profile
                         if (selection.isEmpty() || selection.get().getId().equals(selectedUser.getId())) {
                             return;
                         }
 
+                        // save the current tasks only if the profile still exists
                         if (userRepository.getAllUsers().contains(selectedUser)) {
                             taskRepository.saveTasks();
                         }
@@ -282,6 +293,7 @@ public class MainFrame extends Application {
             }
         });
 
+        // reuse the scene and its stylesheets when switching profiles
         Scene scene = stage.getScene();
         if (scene == null) {
             scene = new Scene(root, 1200, 800);
@@ -295,6 +307,7 @@ public class MainFrame extends Application {
         }
 
         stage.setTitle("All Done: Your Productivity Tool");
+
         // save tasks when closing and keep the window open if saving fails
         stage.setOnCloseRequest(event -> {
             try {

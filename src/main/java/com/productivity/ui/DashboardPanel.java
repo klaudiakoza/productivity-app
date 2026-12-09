@@ -145,12 +145,14 @@ public class DashboardPanel extends VBox {
         getChildren().add(quickActionsSection);
         updateCounters();
     }
+    // refresh the totals and task lists using the current tasks
     public void updateCounters() {
         LocalDate today = LocalDate.now();
         int inProgress = 0;
         int completed = 0;
         int overdue = 0;
 
+        // count overdue tasks in the in-progress total too
         for (Task task : taskService.getAllTasks()) {
             if (task.isCompleted()) {
                 completed++;
@@ -169,7 +171,9 @@ public class DashboardPanel extends VBox {
         updateTaskSections(today);
     }
 
+    // show tasks due today and unfinished tasks due in the next seven days
     private void updateTaskSections(LocalDate today) {
+        // reset both lists to their headings before adding fresh task rows
         Label todayHeading = new Label("Today's Tasks");
         todayHeading.getStyleClass().add("heading");
         todayTasksSection.getChildren().setAll(todayHeading);
@@ -190,6 +194,7 @@ public class DashboardPanel extends VBox {
                 CheckBox taskBox = new CheckBox(task.getTitle());
                 taskBox.setSelected(task.isCompleted());
                 taskBox.setWrapText(true);
+                // save the checkbox change and refresh the dashboard
                 taskBox.setOnAction(event -> {
                     try {
                         taskService.markTaskCompleted(
@@ -218,6 +223,7 @@ public class DashboardPanel extends VBox {
             }
         }
 
+        // a list with only its heading needs an empty message
         if (todayTasksSection.getChildren().size() == 1) {
             todayTasksSection.getChildren().add(new Label("No tasks due today."));
         }

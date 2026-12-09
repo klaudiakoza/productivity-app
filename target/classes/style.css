@@ -35,6 +35,10 @@
     -fx-effect: dropshadow(gaussian, rgba(30, 55, 80, 0.08), 12, 0, 0, 2);
 }
 
+.dashboard-summary-card {
+    -fx-effect: dropshadow(gaussian, rgba(30, 55, 80, 0.18), 16, 0, 0, 4);
+}
+
 .action-card:hover {
     -fx-effect: dropshadow(gaussian, rgba(30, 55, 80, 0.12), 14, 0, 0, 3);
 }
@@ -117,7 +121,21 @@
     -fx-text-fill: #9B2C2C;
 }
 
+.action-card {
+    -fx-background-radius: 8px;
+    -fx-cursor: hand;
+}
+
+.action-card-icon {
+    -fx-font-size: 24px;
+}
+
+.action-card-title {
+    -fx-font-weight: bold;
+}
+
 .add-task-card {
+    -fx-background-color: #1E73BE;
     -fx-border-color: #14558D;
     -fx-border-width: 2px;
     -fx-border-radius: 8px;
@@ -126,7 +144,16 @@
     );
 }
 
+.add-task-card .label {
+    -fx-text-fill: white;
+}
+
+.add-task-card .action-card-title {
+    -fx-font-size: 18px;
+}
+
 .add-task-card:hover {
+    -fx-background-color: #185C98;
     -fx-effect: dropshadow(
             gaussian, rgba(30, 115, 190, 0.20), 18, 0, 0, 4
     );

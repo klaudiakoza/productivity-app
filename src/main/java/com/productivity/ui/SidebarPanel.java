@@ -87,6 +87,7 @@ public class SidebarPanel extends VBox {
         calendarButton.setMaxWidth(Double.MAX_VALUE);
         changeUserButton.setMaxWidth(Double.MAX_VALUE);
 
+        // push the profile controls to the bottom of the sidebar
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
 
@@ -94,6 +95,7 @@ public class SidebarPanel extends VBox {
         activeProfile.getStyleClass().add("active-profile");
         activeProfile.setMinWidth(0);
         activeProfile.setMaxWidth(175);
+        // show the full username if the label is cut off
         activeProfile.setTooltip(new Tooltip(activeProfile.getText()));
 
         // add components to sidebar
@@ -108,8 +110,9 @@ public class SidebarPanel extends VBox {
         );
     }
 
-    // Mark only the button corresponding to the displayed page as active
+    // mark only the button corresponding to the displayed page as active
     public void setActivePage(String pageName) {
+        // toggle the css highlight on each button based on its label
         for (Button button : navigationButtons) {
             button.pseudoClassStateChanged(ACTIVE_PAGE, button.getText().equals(pageName));
         }

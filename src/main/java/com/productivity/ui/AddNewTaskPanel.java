@@ -115,6 +115,7 @@ public class AddNewTaskPanel extends VBox {
         Label dueDateLabel = new Label("Due Date");
         dueDatePicker = new DatePicker();
 
+        // disable dates the form will reject
         dueDatePicker.setDayCellFactory(picker -> new DateCell() {
             @Override
             public void updateItem(LocalDate date, boolean empty) {
@@ -144,6 +145,7 @@ public class AddNewTaskPanel extends VBox {
         HBox buttons = new HBox(10, cancelButton, addTaskButton);
         buttons.setAlignment(Pos.CENTER_RIGHT);
 
+        // keep the error message out of the layout until it is needed
         errorLabel.setStyle("-fx-text-fill: #B93838;");
         errorLabel.setWrapText(true);
         errorLabel.setVisible(false);
@@ -155,6 +157,7 @@ public class AddNewTaskPanel extends VBox {
             descriptionField.setText(taskToEdit.getDescription());
             priorityBox.setValue(taskToEdit.getPriority());
             dueDatePicker.setValue(taskToEdit.getDueDate());
+            // match the saved category name to an option in the dropdown
             for (Category category : categoryBox.getItems()) {
                 if (category.getName().equals(taskToEdit.getCategory())) {
                     categoryBox.setValue(category);
@@ -231,11 +234,13 @@ public class AddNewTaskPanel extends VBox {
             return;
         }
 
+        // check the date again in case it was typed into the field
         if (!isAllowedDueDate(dueDate)) {
             showError("Please choose today or a future date.");
             return;
         }
 
+        // save edits to the existing task or add a new one
         try {
             if (taskToEdit != null) {
                 taskService.updateTask(
@@ -279,6 +284,7 @@ public class AddNewTaskPanel extends VBox {
                                   Window owner, Runnable onClose) {
         AddNewTaskPanel form = new AddNewTaskPanel(taskService, task);
 
+        // keep the parent window inactive while the form is open
         Stage stage = new Stage();
         stage.initOwner(owner);
         stage.initModality(Modality.WINDOW_MODAL);
@@ -288,6 +294,7 @@ public class AddNewTaskPanel extends VBox {
                 AddNewTaskPanel.class.getResource("/task-calendar.css").toExternalForm()
         );
         stage.setScene(scene);
+        // let the parent view refresh when the form closes
         stage.setOnHidden(event -> onClose.run());
         stage.show();
     }
@@ -305,6 +312,7 @@ public class AddNewTaskPanel extends VBox {
         errorLabel.setManaged(true);
     }
 
+    // replace the form with a confirmation and a shortcut to add another task
     private void showSuccess(String taskTitle) {
         Label message = new Label("Task successfully added!");
         message.setWrapText(true);
@@ -320,6 +328,7 @@ public class AddNewTaskPanel extends VBox {
 
         Button addAnotherButton = new Button("+ Add Another Task");
         addAnotherButton.setStyle(PRIMARY_BUTTON_STYLE);
+        // open a blank form in the same window
         addAnotherButton.setOnAction(event ->
                 getScene().setRoot(scrollableForm(new AddNewTaskPanel(taskService)))
         );

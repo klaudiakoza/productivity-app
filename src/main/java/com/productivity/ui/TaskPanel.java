@@ -86,6 +86,7 @@ public class TaskPanel extends ScrollPane {
                         "-fx-font-weight: bold;"
         );
 
+        // refresh the list after the add task window closes
         addTaskButton.setOnAction(event ->
                 AddNewTaskPanel.showWindow(
                         taskService,
@@ -138,6 +139,7 @@ public class TaskPanel extends ScrollPane {
             ArrayList<Task> categoryTasks =
                     taskService.getTasksByCategory(selectedCategory);
 
+            // a missing category entry means there are no matching tasks
             if (categoryTasks == null) {
                 displayedTasks.clear();
             } else {
@@ -186,12 +188,14 @@ public class TaskPanel extends ScrollPane {
             );
             HBox detailsRow = new HBox(8, details);
             detailsRow.setAlignment(Pos.CENTER_LEFT);
+            // hide the overdue label when the task is checked off
             LocalDate dueDate = task.getDueDate();
             boolean pastDue = dueDate != null && dueDate.isBefore(today);
             if (pastDue) {
                 Label overdueLabel = new Label("Overdue");
                 overdueLabel.getStyleClass().add("overdue-label");
                 overdueLabel.visibleProperty().bind(completedBox.selectedProperty().not());
+                // let the details row reclaim the label's space when it is hidden
                 overdueLabel.managedProperty().bind(overdueLabel.visibleProperty());
                 detailsRow.getChildren().add(overdueLabel);
             }
@@ -214,6 +218,7 @@ public class TaskPanel extends ScrollPane {
                                     + exception.getMessage()
                     ).showAndWait();
                 }
+                // refresh even if saving fails because the task was removed from memory
                 refreshTasks();
             });
 
@@ -233,6 +238,7 @@ public class TaskPanel extends ScrollPane {
 
             taskCard.setPadding(new Insets(12));
             taskCard.getStyleClass().add("content-card");
+            // reuse the calendar colors for task priority
             if ("High".equals(task.getPriority())) {
                 taskCard.getStyleClass().add("calendar-priority-high");
             } else if ("Medium".equals(task.getPriority())) {
@@ -241,6 +247,7 @@ public class TaskPanel extends ScrollPane {
                 taskCard.getStyleClass().add("calendar-priority-low");
             }
 
+            // update the card style when the checkbox changes
             taskCard.pseudoClassStateChanged(COMPLETED, task.isCompleted());
             taskCard.pseudoClassStateChanged(OVERDUE, pastDue && !task.isCompleted());
             completedBox.selectedProperty().addListener((observable, wasSelected, isSelected) -> {

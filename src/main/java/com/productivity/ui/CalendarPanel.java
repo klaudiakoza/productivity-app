@@ -46,6 +46,7 @@ public class CalendarPanel extends VBox {
         Label heading = new Label("Calendar");
         heading.setStyle("-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #222222;");
 
+        // add controls to browse months and return to today
         Button previousButton = new Button("‹");
         previousButton.setAccessibleText("Previous month");
         previousButton.setOnAction(event -> changeMonth(-1));
@@ -104,6 +105,7 @@ public class CalendarPanel extends VBox {
         showTasksForDate(LocalDate.now());
     }
 
+    // move to another month and preview its first day
     private void changeMonth(int amount) {
         displayedMonth = displayedMonth.plusMonths(amount);
         renderMonth();
@@ -113,6 +115,7 @@ public class CalendarPanel extends VBox {
     // group current tasks by due date, then build all six possible calendar weeks
     private void renderMonth() {
         taskService.sortTasksByDueDateAndPriority();
+        // rebuild the date lookup so the grid and preview use the latest tasks
         tasksByDate.clear();
         for (Task task : taskService.getAllTasks()) {
             if (task.getDueDate() != null) {
@@ -131,6 +134,7 @@ public class CalendarPanel extends VBox {
             calendarGrid.add(weekday, column, 0);
         }
 
+        // start the grid on the Monday of the first week
         LocalDate firstDay = displayedMonth.atDay(1);
         LocalDate gridStart = firstDay.minusDays(firstDay.getDayOfWeek().getValue() - 1);
         LocalDate today = LocalDate.now();
@@ -167,18 +171,21 @@ public class CalendarPanel extends VBox {
             dayButton.setPrefHeight(70);
             dayButton.setAlignment(Pos.TOP_LEFT);
             dayButton.getStyleClass().add("calendar-day");
+            // dim dates from neighboring months and highlight today
             if (!YearMonth.from(date).equals(displayedMonth)) {
                 dayButton.getStyleClass().add("calendar-outside-month");
             }
             if (date.equals(today)) {
                 dayButton.getStyleClass().add("calendar-today");
             }
+            // use overdue or completed styling before checking priority
             boolean overdue = false;
             boolean allCompleted = false;
             if (count > 0) {
                 dayButton.getStyleClass().add("calendar-has-tasks");
                 boolean pastDue = date.isBefore(today);
                 allCompleted = true;
+                // lower numbers mean higher priority among unfinished tasks
                 int highestPriority = 4;
                 for (Task task : dayTasks) {
                     if (task.isCompleted()) {
@@ -215,6 +222,7 @@ public class CalendarPanel extends VBox {
             } else if (allCompleted) {
                 taskSummary += ", all complete";
             }
+            // give screen readers the date and task summary together
             dayButton.setAccessibleText(date + ", " + taskSummary);
 
             // hover previews a day; clicking and keyboard focus work as well
@@ -229,11 +237,12 @@ public class CalendarPanel extends VBox {
             Tooltip tooltip = new Tooltip(taskSummary);
             tooltip.setShowDelay(Duration.millis(200));
             dayButton.setTooltip(tooltip);
+            // use the remainder for the column and leave row zero for weekday names
             calendarGrid.add(dayButton, cell % 7, cell / 7 + 1);
         }
     }
 
-    // Preview the tasks due on the selected day.
+    // preview the tasks due on the selected day
     private void showTasksForDate(LocalDate date) {
         tasksForDate.getChildren().clear();
         Label dateHeading = new Label(date.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.ENGLISH)));
