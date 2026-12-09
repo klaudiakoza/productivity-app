@@ -69,12 +69,12 @@ public class DashboardPanel extends VBox {
         inProgressNumber.setMinWidth(60);
         Label inProgressTitle = new Label("In Progress");
         VBox inProgressCard = new VBox(inProgressNumber, inProgressTitle);
-        inProgressCard.getStyleClass().add("card-shadow");
+        inProgressCard.getStyleClass().add("dashboard-summary-card");
         inProgressCard.setPadding(new Insets(20));
         inProgressCard.setSpacing(8);
         inProgressCard.setPrefWidth(180);
         inProgressCard.setStyle(
-                "-fx-background-color: #FFF5D9;" +
+                "-fx-background-color: #EAF5FF;" +
                         "-fx-background-radius: 8;"
         );
 
@@ -86,7 +86,7 @@ public class DashboardPanel extends VBox {
         completedNumber.setMinWidth(60);
         Label completedTitle = new Label("Completed");
         VBox completedCard = new VBox(completedNumber, completedTitle);
-        completedCard.getStyleClass().addAll("card-shadow", "completed-summary-card");
+        completedCard.getStyleClass().addAll("dashboard-summary-card", "completed-summary-card");
         completedCard.setPadding(new Insets(20));
         completedCard.setSpacing(8);
         completedCard.setPrefWidth(180);
@@ -99,7 +99,7 @@ public class DashboardPanel extends VBox {
         overdueNumber.setMinWidth(60);
         Label overdueTitle = new Label("Overdue");
         VBox overdueCard = new VBox(8, overdueNumber, overdueTitle);
-        overdueCard.getStyleClass().add("card-shadow");
+        overdueCard.getStyleClass().add("dashboard-summary-card");
         overdueCard.setPadding(new Insets(20));
         overdueCard.setPrefWidth(180);
         overdueCard.setStyle("-fx-background-color: #FBE4E4; -fx-background-radius: 8;");

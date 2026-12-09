@@ -19,6 +19,7 @@ import javafx.scene.layout.HBox;
 
 public class TaskPanel extends ScrollPane {
     private static final PseudoClass COMPLETED = PseudoClass.getPseudoClass("completed");
+    private static final PseudoClass OVERDUE = PseudoClass.getPseudoClass("overdue");
     private final VBox taskContent = new VBox(15);
 
     private final TaskService taskService;
@@ -185,7 +186,8 @@ public class TaskPanel extends ScrollPane {
             HBox detailsRow = new HBox(8, details);
             detailsRow.setAlignment(Pos.CENTER_LEFT);
             LocalDate dueDate = task.getDueDate();
-            if (dueDate != null && dueDate.isBefore(today)) {
+            boolean pastDue = dueDate != null && dueDate.isBefore(today);
+            if (pastDue) {
                 Label overdueLabel = new Label("Overdue");
                 overdueLabel.getStyleClass().add("overdue-label");
                 overdueLabel.visibleProperty().bind(completedBox.selectedProperty().not());
@@ -239,8 +241,11 @@ public class TaskPanel extends ScrollPane {
             }
 
             taskCard.pseudoClassStateChanged(COMPLETED, task.isCompleted());
-            completedBox.selectedProperty().addListener((observable, wasSelected, isSelected) ->
-                    taskCard.pseudoClassStateChanged(COMPLETED, isSelected));
+            taskCard.pseudoClassStateChanged(OVERDUE, pastDue && !task.isCompleted());
+            completedBox.selectedProperty().addListener((observable, wasSelected, isSelected) -> {
+                taskCard.pseudoClassStateChanged(COMPLETED, isSelected);
+                taskCard.pseudoClassStateChanged(OVERDUE, pastDue && !isSelected);
+            });
 
             taskContent.getChildren().add(taskCard);
         }

@@ -93,48 +93,56 @@
     -fx-text-fill: white;
 }
 
-/* A day's highest unfinished priority determines its tile color. */
+/* Upcoming tiles use the day's highest unfinished priority. */
 .calendar-priority-high {
-    -fx-background-color: #FEE2E2;
+    -fx-background-color: #93C5EE;
 }
 
 .calendar-priority-medium {
-    -fx-background-color: #FFEDD5;
+    -fx-background-color: #C5E2FA;
 }
 
 .calendar-priority-low {
-    -fx-background-color: #FEF9C3;
+    -fx-background-color: #EAF5FF;
 }
 
 .calendar-priority-high:hover,
 .calendar-priority-high:focused {
-    -fx-background-color: #FECACA;
+    -fx-background-color: #79B4E5;
 }
 
 .calendar-priority-medium:hover,
 .calendar-priority-medium:focused {
-    -fx-background-color: #FED7AA;
+    -fx-background-color: #B2D7F5;
 }
 
 .calendar-priority-low:hover,
 .calendar-priority-low:focused {
-    -fx-background-color: #FEF08A;
+    -fx-background-color: #D9ECFD;
+}
+
+.calendar-priority-medium:overdue,
+.calendar-day:overdue {
+    -fx-background-color: #FBE4E4;
+}
+
+.calendar-day:completed {
+    -fx-background-color: #E8F4EA;
 }
 
 .calendar-priority-high .label,
-.calendar-priority-high:hover .label,
-.calendar-priority-high:focused .label {
-    -fx-text-fill: #7F1D1D;
-}
-
 .calendar-priority-medium .label,
-.calendar-priority-medium:hover .label,
-.calendar-priority-medium:focused .label {
-    -fx-text-fill: #7C2D12;
+.calendar-priority-low .label,
+.calendar-day.calendar-priority-high .label,
+.calendar-day.calendar-priority-medium .label,
+.calendar-day.calendar-priority-low .label {
+    -fx-text-fill: #173A59;
 }
 
-.calendar-priority-low .label,
-.calendar-priority-low:hover .label,
-.calendar-priority-low:focused .label {
-    -fx-text-fill: #713F12;
+.calendar-day:overdue .label {
+    -fx-text-fill: #9B2C2C;
+}
+
+.calendar-day:completed .label {
+    -fx-text-fill: #24543A;
 }

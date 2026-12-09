@@ -5,6 +5,7 @@ package com.productivity.ui;
 import com.productivity.model.Task;
 import com.productivity.service.TaskService;
 
+import javafx.css.PseudoClass;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -27,6 +28,8 @@ import java.util.Locale;
 
 public class CalendarPanel extends VBox {
 
+    private static final PseudoClass OVERDUE = PseudoClass.getPseudoClass("overdue");
+    private static final PseudoClass COMPLETED = PseudoClass.getPseudoClass("completed");
     private final TaskService taskService;
     private final GridPane calendarGrid = new GridPane();
     private final Label monthLabel = new Label();
@@ -130,6 +133,7 @@ public class CalendarPanel extends VBox {
 
         LocalDate firstDay = displayedMonth.atDay(1);
         LocalDate gridStart = firstDay.minusDays(firstDay.getDayOfWeek().getValue() - 1);
+        LocalDate today = LocalDate.now();
         for (int cell = 0; cell < 42; cell++) {
             LocalDate date = gridStart.plusDays(cell);
             ArrayList<Task> dayTasks = tasksByDate.get(date);
@@ -166,16 +170,24 @@ public class CalendarPanel extends VBox {
             if (!YearMonth.from(date).equals(displayedMonth)) {
                 dayButton.getStyleClass().add("calendar-outside-month");
             }
-            if (date.equals(LocalDate.now())) {
+            if (date.equals(today)) {
                 dayButton.getStyleClass().add("calendar-today");
             }
+            boolean overdue = false;
+            boolean allCompleted = false;
             if (count > 0) {
                 dayButton.getStyleClass().add("calendar-has-tasks");
-                // use the highest priority among this day's unfinished tasks
+                boolean pastDue = date.isBefore(today);
+                allCompleted = true;
                 int highestPriority = 4;
                 for (Task task : dayTasks) {
                     if (task.isCompleted()) {
                         continue;
+                    }
+                    allCompleted = false;
+                    if (pastDue) {
+                        overdue = true;
+                        break;
                     }
                     if ("High".equals(task.getPriority())) {
                         highestPriority = 1;
@@ -185,7 +197,11 @@ public class CalendarPanel extends VBox {
                         highestPriority = Math.min(highestPriority, 3);
                     }
                 }
-                if (highestPriority == 1) {
+                if (overdue) {
+                    dayButton.pseudoClassStateChanged(OVERDUE, true);
+                } else if (allCompleted) {
+                    dayButton.pseudoClassStateChanged(COMPLETED, true);
+                } else if (highestPriority == 1) {
                     dayButton.getStyleClass().add("calendar-priority-high");
                 } else if (highestPriority == 2) {
                     dayButton.getStyleClass().add("calendar-priority-medium");
@@ -193,7 +209,13 @@ public class CalendarPanel extends VBox {
                     dayButton.getStyleClass().add("calendar-priority-low");
                 }
             }
-            dayButton.setAccessibleText(date + ", " + count + " tasks");
+            String taskSummary = count + (count == 1 ? " task" : " tasks");
+            if (overdue) {
+                taskSummary += ", overdue";
+            } else if (allCompleted) {
+                taskSummary += ", all complete";
+            }
+            dayButton.setAccessibleText(date + ", " + taskSummary);
 
             // hover previews a day; clicking and keyboard focus work as well
             dayButton.setOnMouseEntered(event -> showTasksForDate(date));
@@ -204,14 +226,14 @@ public class CalendarPanel extends VBox {
                 }
             });
 
-            Tooltip tooltip = new Tooltip(count + (count == 1 ? " task" : " tasks"));
+            Tooltip tooltip = new Tooltip(taskSummary);
             tooltip.setShowDelay(Duration.millis(200));
             dayButton.setTooltip(tooltip);
             calendarGrid.add(dayButton, cell % 7, cell / 7 + 1);
         }
     }
 
-    // show the hovered day's tasks as white cards with blue shadows
+    // Preview the tasks due on the selected day.
     private void showTasksForDate(LocalDate date) {
         tasksForDate.getChildren().clear();
         Label dateHeading = new Label(date.format(DateTimeFormatter.ofPattern("EEEE, MMMM d", Locale.ENGLISH)));
@@ -225,6 +247,7 @@ public class CalendarPanel extends VBox {
             return;
         }
 
+        boolean pastDue = date.isBefore(LocalDate.now());
         for (Task task : dayTasks) {
             Label title = new Label(task.getTitle());
             title.setStyle("-fx-font-weight: bold; -fx-font-size: 15px;");
@@ -253,6 +276,10 @@ public class CalendarPanel extends VBox {
                 taskCard.getStyleClass().add("calendar-priority-high");
             } else if ("Medium".equals(task.getPriority())) {
                 taskCard.getStyleClass().add("calendar-priority-medium");
+                if (pastDue && !task.isCompleted()) {
+                    taskCard.pseudoClassStateChanged(OVERDUE, true);
+                    status.setText("Overdue");
+                }
             } else if ("Low".equals(task.getPriority())) {
                 taskCard.getStyleClass().add("calendar-priority-low");
             }
